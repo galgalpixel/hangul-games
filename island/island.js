@@ -262,7 +262,7 @@ function animal(a) {
   const fl = LEFT.includes(q) ? -a.f : RIGHT.includes(q) ? a.f : 1; let hy;
   if (BODY[q]) { const c = BODY[q], st = a.go ? Math.sin(a.ph * 2.600) * s * .06 : 0;
     x.strokeStyle = c; x.lineCap = 'round'; x.lineWidth = s * .07; x.beginPath(); x.moveTo(-a.f * s * .18, -s * .2); x.quadraticCurveTo(-a.f * s * .38, -s * .16 + Math.sin(a.ph) * 3, -a.f * s * .36, -s * .32); x.stroke();
-    for (const k of [-1, 1]) { x.fillStyle = c; x.beginPath(); x.ellipse(k * s * .13 + st * k * a.f, -s * .035 - Math.max(0, st * k) * .8, s * .1, s * .06, 0, 0, 7); x.fill(); x.fillStyle = f.shoe ? '#8a4fc0' : '#00000022'; x.fill(); }
+    for (const k of [-1, 1]) { x.fillStyle = c; x.beginPath(); x.ellipse(k * s * .13 + st * k * a.f, -s * .035 - Math.max(0, st * k) * .8, s * .1, s * .06, 0, 0, 7); x.fill(); x.fillStyle = f.shoe ? '#8f4a20' : '#00000022'; x.fill(); }
     x.fillStyle = c; x.beginPath(); x.ellipse(0, -s * .22, s * .23, s * .2, 0, 0, 7); x.fill(); x.fillStyle = '#ffffff66'; x.beginPath(); x.ellipse(0, -s * .19, s * .13, s * .13, 0, 0, 7); x.fill();
     x.strokeStyle = '#0000001c'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, -s * .22, s * .23, s * .2, 0, 0, 7); x.stroke();
     x.drawImage(IM[q], -s * .37 + a.f * s * .02, -s * 1.040, s * .74, s * .74); hy = -s * 1;
