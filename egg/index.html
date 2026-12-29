@@ -177,7 +177,7 @@ function tray(){
  for(const k of cur.need)cur.t[k]=shuf([cur.want[k],...others(k,cur.want[k],lv,n)])}
 const full=()=>cur.need.every(k=>cur.got[k]);
 function make(){
- const g=cur.got,q=cur.want,ghost=S.hint==='on'||cur.wrong>1||S.hint==='auto'&&(S.cnt[cur.w]||0)<2,down='ㅗㅜㅠㅡㅟㅙㅝ'.includes(g.v||q.v),help=cur.wrong>1;
+ const g=cur.got,q=cur.want,ghost=S.hint==='on'||cur.wrong>1||S.hint==='auto'&&(S.cnt[cur.w]||0)<2,down='ㅗㅜㅛㅠㅡㅟㅙㅝㅘ'.includes(g.v||q.v),help=cur.wrong>1;
  const slot=k=>`<span class="${g[k]?k:''}">${g[k]||(ghost?q[k]:'')}</span>`,top=slot('c')+slot('v'),lay=down?'down':'side';
  const word=[...cur.w].map((s,i)=>i<cur.i?`<div class="syl ok">${s}</div>`:i>cur.i?`<div class="syl">${ghost?s:''}</div>`:
   full()?`<div class="now full">${mk(g.c,g.v,g.f)}</div>`:q.f?`<div class="now fin"><div class="top ${lay}">${top}</div>${slot('f')}</div>`:`<div class="now ${lay}">${top}</div>`).join('');

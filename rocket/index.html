@@ -111,7 +111,7 @@ for(let i=0;i<9;i++)G.far.push({x:Math.random(),y:Math.random()*1.200,z:rnd(.3,1
 
 const ghost=()=>S.mute||S.hint==='on'||G.bad>0||S.hint==='auto'&&(S.syl[G.tar]||0)<2;
 function card(){
- const[c,v,f]=cut(G.tar),g=ghost(),down='ㅗㅜㅠㅡㅟㅙㅝ'.includes(v),word=G.boss?G.tar:G.word,si=G.boss?0:G.si,done=G.c&&G.v&&(!f||G.f);
+ const[c,v,f]=cut(G.tar),g=ghost(),down='ㅗㅜㅛㅠㅡㅟㅙㅝㅘ'.includes(v),word=G.boss?G.tar:G.word,si=G.boss?0:G.si,done=G.c&&G.v&&(!f||G.f);
  const slot=(k,j)=>`<span class="${G[k]&&k}">${G[k]||(g?j:'')}</span>`,top=slot('c',c)+slot('v',v),lay=down?'down':'side';
  $('card').hidden=false;$('card').className=word.length>3?'long':'';
  $('card').innerHTML=(G.boss?'':pic(word))+[...word].map((s,i)=>i<si?`<div class="syl ok">${s}</div>`:i>si?`<div class="syl">${g?s:''}</div>`:done?`<div class="now full">${s}</div>`:f?`<div class="now fin"><div class="top ${lay}">${top}</div>${slot('f',f)}</div>`:`<div class="now ${lay}">${top}</div>`).join('')+

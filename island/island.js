@@ -5,20 +5,12 @@ const svg = b => `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="20
 const img = b => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg(b)); return i; };
 const iga = w => w + (cut(w.at(-1))[2] ? '이' : '가');
 
-// ---------- 섬에만 있는 먹이와 물건 [이름, 하는 일, 단계, 그림]
+// ---------- 섬에만 있는 물건 [이름, 하는 일, 단계, 그림]. 음식은 words.js에 있다
 const MORE = {
-  쿠키: el(50, 52, 40, 39, '#d99a52') + pa('M68 17q22 12 22 35 0 38-40 39 34-22 18-74z', '#b97a36') + `<g fill="#5c3421">${[[34, 36], [58, 30], [70, 50], [46, 54], [28, 62], [56, 74]].map(a => `<circle cx="${a[0]}" cy="${a[1]}" r="6"/>`).join('')}</g>`,
-  피자: pa('M8 26Q50 2 92 26L50 96z', '#ffc93a') + pa('M6 28Q50-2 94 28l-5 9Q50 14 11 37z', '#c97a35') + el(38, 42, 9, 9, '#d8452f') + el(62, 44, 9, 9, '#d8452f') + el(50, 68, 8, 8, '#d8452f') + el(50, 30, 4, 3, '#4fae58') + el(46, 54, 4, 3, '#4fae58'),
-  사과: pa('M50 28q14-12 28-4 16 10 10 36-8 32-26 34-8-3-12-3t-12 3Q20 92 12 60 6 34 22 24q14-8 28 4z', '#e5432d') + pa('M78 24q16 10 10 36-8 32-26 34 26-30 16-70z', '#b93020') + ln('M50 28Q48 14 54 6', '#7a5340', 5) + pa('M54 16q16-14 28-4-10 12-28 4z', '#4fae58') + el(28, 44, 5, 9, '#ff9d8a'),
-  딸기: pa('M50 96Q8 70 12 42q4-18 20-18h36q16 0 20 18 4 28-38 54z', '#ef3f50') + pa('M72 25q14 4 16 17 4 28-38 54 32-32 22-71z', '#c42a40') + pa('M50 32L30 38l6-14-16-6 18-4 12-10 12 10 18 4-16 6 6 14z', '#4fae58') + `<g fill="#ffe27a">${[[30, 48], [50, 46], [70, 48], [40, 62], [60, 62], [50, 78]].map(a => `<ellipse cx="${a[0]}" cy="${a[1]}" rx="2.500" ry="4"/>`).join('')}</g>`,
-  빵: pa('M10 50Q4 24 30 22q20-12 40 0 26 2 20 28l-4 32q-2 6-8 6H22q-6 0-8-6z', '#e8a75a') + pa('M72 22q24 4 18 28l-4 32q-2 6-8 6H62q18-20 10-66z', '#c98238') + ln('M34 34l8 14M50 32l8 14M66 36l6 12', '#fff0cf', 5),
-  당근: pa('M34 36q18-14 34 4-4 26-52 54Q14 60 34 36z', '#ff8a3c') + pa('M62 34q4 2 6 6-4 26-52 54 34-32 46-60z', '#dd6720') + pa('M54 38Q46 12 58 6q6 14 2 28 12-20 26-16-2 14-20 22 16-6 24 2-14 10-30 2z', '#4fae58') + ln('M32 52l10 6M26 66l9 5M46 46l6 5', '#dd6720', 3),
-  수박: pa('M6 34h88q-2 52-44 54Q8 86 6 34z', '#2f8a45') + pa('M13 34h74q-3 44-37 46Q16 78 13 34z', '#e4f5cf') + pa('M18 34h64q-3 38-32 40Q21 72 18 34z', '#f0505a') + `<g fill="#3a2028">${[[34, 44], [50, 42], [66, 44], [42, 56], [58, 56], [50, 66]].map(a => `<ellipse cx="${a[0]}" cy="${a[1]}" rx="2.500" ry="4.500"/>`).join('')}</g>`,
-  꿀: pa('M20 34h60q10 10 8 30-2 28-18 30H30Q14 92 12 64q-2-20 8-30z', '#ffb52e') + pa('M70 34h10q10 10 8 30-2 28-18 30H58q18-20 12-60z', '#e08f16') + pa('M22 18h56v18H22z', '#c98238') + pa('M26 32q0 24 10 22t6-18q2 34 12 30t6-32z', '#ffe27a') + pa('M26 62h48v18H26z', '#fffdf4') + el(50, 71, 9, 6, '#ffc93a') + ln('M47 66v10M53 66v10', '#3a2f28', 3),
   공: el(50, 52, 42, 42, '#fff') + pa('M50 10q-26 30-6 84Q8 88 8 52 10 14 50 10z', '#e5432d') + pa('M50 10q40 4 42 42-2 38-42 42 34-36 0-84z', '#1577c9') + el(50, 14, 8, 5, '#ffd44a'),
 };
 const IT = [...W.filter(a => ['eat', 'wash', 'hat', 'shoe'].includes(a[1]) && a[0] !== '새우').map(a => [a[0], a[1], a[3], a[2]]),
-  ['쿠키', 'eat', 2, MORE.쿠키], ['피자', 'eat', 2, MORE.피자], ['사과', 'eat', 4, MORE.사과], ['딸기', 'eat', 4, MORE.딸기], ['빵', 'eat', 5, MORE.빵], ['당근', 'eat', 5, MORE.당근], ['수박', 'eat', 5, MORE.수박], ['꿀', 'eat', 5, MORE.꿀], ['공', 'play', 5, MORE.공]].sort((a, b) => a[2] - b[2]);
+  ['공', 'play', 5, MORE.공]].sort((a, b) => a[2] - b[2]);
 // 섬에 사는 친구 100마리(쉬운 이름부터)
 const FR = W.filter(a => (a[1] === 'pal' && !['기차', '버스', '무지개'].includes(a[0])) || ['나비', '새우'].includes(a[0]));
 const art = w => svg((IT.find(a => a[0] === w) || [])[3] || ART[w]);
@@ -102,12 +94,15 @@ const PARTY = ['#e5432d', '#ffd44a', '#1577c9', '#ff7fae', '#fff'];
 function open(kind, html) { G.sheet = kind; $('sheet').innerHTML = html + '<button class="x" aria-label="닫기">✕</button>'; $('sheet').hidden = false; $('bar').hidden = true; $('board').hidden = true; $('sheet').scrollTop = 0; $('sheet').querySelector('.x').onclick = shut; }
 function shut() { G.sheet = ''; G.edit = false; $('sheet').hidden = true; $('bar').hidden = false; if (G.find || G.bal) $('board').hidden = false; hud(); }
 const wishPool = () => { const p = S.unit ? IT.filter(a => a[2] === S.unit) : IT.slice(0, 4 + Math.floor(S.care / 3)); return p.length > 2 ? p : IT.filter(a => a[2] <= Math.max(1, S.unit)); };
+// 그림이 닮은 것끼리는 한 문제에 함께 내지 않는다. 글자를 제대로 읽고도 틀릴 수 있어서다
+const LOOK = [['사과', '토마토', '자두', '감', '귤', '복숭아', '유자', '체리', '대추', '망고', '레몬', '파프리카'], ['물', '사이다', '주스', '우유', '요구르트', '코코아'], ['감자', '고구마', '빵', '호두', '도토리'], ['라면', '파스타', '밥', '카레'], ['오이', '콩', '고추', '파', '다시마'], ['치즈', '버터'], ['무', '배추', '파'], ['떡', '만두'], ['과자', '팝콘', '쿠키'], ['배', '감자', '레몬', '망고', '양파'], ['김치', '파스타', '고기'], ['호박', '감', '귤', '양파'], ['꼬치', '소시지']];
+const alike = (a, b) => LOOK.some(g => g.includes(a) && g.includes(b));
 function wish(a) { const p = wishPool().map(i => i[0]).filter(i => i !== G.lastW && !(i === '모자' && F(a.w).hat) && !(i === '구두' && F(a.w).shoe)); const lo = p.sort((i, j) => (S.cnt[i] || 0) - (S.cnt[j] || 0)).slice(0, 5); a.want = G.lastW = any(lo); }
 
 // 돌보기: 글자를 읽고 그림을 고른다
 function care(a) {
-  const q = a.want, two = shuf(IT.slice(0, Math.max(8, wishPool().length)).map(i => i[0]).filter(i => i !== q)).slice(0, 2); let bad = 0;
-  open('care', `<div class="ask">${art(a.w)}<div class="bub">${q}<small>${q === '비누' ? '씻고 싶어!' : q === '공' ? '놀고 싶어!' : '주세요!'}</small></div>${HEAR}</div><div class="pick">${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
+  const q = a.want, two = []; for (const i of shuf(IT.slice(0, Math.max(10, wishPool().length)).map(i => i[0]))) if (two.length < 2 && i !== q && ![q, ...two].some(z => alike(z, i))) two.push(i); let bad = 0;
+  open('care', `<div class="ask care${q.length > 2 ? ' lg' : ''}${q.length > 3 ? ' xl' : ''}">${art(a.w)}<div class="bub">${q}<small>${q === '비누' ? '씻고 싶어!' : q === '공' ? '놀고 싶어!' : '주세요!'}</small></div>${HEAR}</div><div class="pick">${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
   say(aloud(q) ? `${q}!` : '읽고 골라 줘!'); $('hear').onclick = () => say(q);
   $('sheet').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
     if (b.dataset.i !== q) { bad++; b.classList.add('bad'); beep([260, 200], 'square', .09, .05); say(`그건 ${b.dataset.i}! ${q}!`); $('sheet').querySelector(`[data-i="${q}"]`).classList.add('glow'); return; }
@@ -115,7 +110,7 @@ function care(a) {
     focus(a); say(q + '!'); beep([660, 880]); G.fly.push({ k: q, x: G.cam + vw / 2, y: vh, to: a, a: 0, done: () => {
       a.hop = 1; const s = sizeOf(a); heart(a.x, a.y - s); star(bad ? 2 : 3, a.x, a.y - s);
       if (kind === 'wash') { a.wash = 3; burst(a.x, a.y - s / 2, ['#dff5ff', '#fff', '#a9def5'], 22); } if (kind === 'play') { a.ball = 6; }
-      if (stageOf(a.w) > was) { beep([523, 659, 784, 1046, 1318]); burst(a.x, a.y - s / 2, PARTY, 34, 320); tag('쑥!', a.x, a.y - s - 30, 60); if (stageOf(a.w) === 2 && FULL[a.w]) setTimeout(() => tag(FULL[a.w], a.x, a.y - s - 30, 40, 4), 1300); setTimeout(() => say(stageOf(a.w) === 2 ? `${iga(a.w)} 다 컸다!${FULL[a.w] ? ` 내 진짜 이름은 ${FULL[a.w]}!` : ''}` : `${iga(a.w)} 쑥 자랐어!`), 700); } else { beep(GOOD); setTimeout(() => say(kind === 'eat' ? '냠냠! 고마워!' : kind === 'wash' ? '뽀글뽀글!' : '고마워!'), 600); }
+      if (stageOf(a.w) > was) { beep([523, 659, 784, 1046, 1318]); burst(a.x, a.y - s / 2, PARTY, 34, 320); tag('쑥!', a.x, a.y - s - 30, 60); if (stageOf(a.w) === 2 && FULL[a.w]) setTimeout(() => tag(FULL[a.w], a.x, a.y - s - 30, 40, 4), 1300); setTimeout(() => say(stageOf(a.w) === 2 ? `${iga(a.w)} 다 컸다!${FULL[a.w] ? ` 내 진짜 이름은 ${FULL[a.w]}!` : ''}` : `${iga(a.w)} 쑥 자랐어!`), 700); } else { beep(GOOD); setTimeout(() => say(kind === 'eat' ? LOOK[1].includes(q) ? '꿀꺽꿀꺽! 고마워!' : '냠냠! 고마워!' : kind === 'wash' ? '뽀글뽀글!' : '고마워!'), 600); }
     } });
   });
 }
