@@ -19,16 +19,19 @@ const MORE = {
 };
 const IT = [...W.filter(a => ['eat', 'wash', 'hat', 'shoe'].includes(a[1]) && a[0] !== '새우').map(a => [a[0], a[1], a[3], a[2]]),
   ['쿠키', 'eat', 2, MORE.쿠키], ['피자', 'eat', 2, MORE.피자], ['사과', 'eat', 4, MORE.사과], ['딸기', 'eat', 4, MORE.딸기], ['빵', 'eat', 5, MORE.빵], ['당근', 'eat', 5, MORE.당근], ['수박', 'eat', 5, MORE.수박], ['꿀', 'eat', 5, MORE.꿀], ['공', 'play', 5, MORE.공]].sort((a, b) => a[2] - b[2]);
-// 섬에 사는 친구 59마리(쉬운 이름부터)
+// 섬에 사는 친구 100마리(쉬운 이름부터)
 const FR = W.filter(a => (a[1] === 'pal' && !['기차', '버스', '무지개'].includes(a[0])) || ['나비', '새우'].includes(a[0]));
 const art = w => svg((IT.find(a => a[0] === w) || [])[3] || ART[w]);
-const cry = w => (W.find(a => a[0] === w) || [])[4] || (w === '나비' ? '팔랑팔랑!' : w === '새우' ? '톡톡!' : '');
+const cry = w => FULL[w] && F(w) && stageOf(w) === 2 ? `나는 ${FULL[w]}!` : cry0(w);
+const cry0 = w => (W.find(a => a[0] === w) || [])[4] || (w === '나비' ? '팔랑팔랑!' : w === '새우' ? '톡톡!' : '');
 // 얼굴만 그려진 동물은 몸을 붙인다
-const BODY = { 소: '#fff6e6', 사자: '#f7bd55', 하마: '#a99ac4', 너구리: '#a4a6b3', 여우: '#ee7a30', 쥐: '#a9b0c0', 토끼: '#ffffff', 돼지: '#ffb0c2', 코끼리: '#9db0cc', 두꺼비: '#9aa055', 곰: '#a86d45', 말: '#c47a48', 양: '#ffffff', 사슴: '#cf8f52', 기린: '#ffd36a', 강아지: '#f3d3a0', 고양이: '#f7b562', 호랑이: '#f79a36' };
-const SEA = ['고래', '상어', '문어', '해마', '새우', '가오리', '해파리', '연어', '복어', '참치', '오징어', '고등어', '돌고래'], FLY = ['나비', '모기', '파리', '벌', '잠자리'], SHORE = ['게', '조개', '거북이', '악어', '펭귄', '바다사자', '물개', '불가사리'];
-const LEFT = ['연어', '복어', '참치', '고등어', '돌고래', '바다사자', '고래', '상어', '해마', '새우', '개미', '메뚜기', '사마귀', '귀뚜라미', '벌', '뱀', '악어', '거북이', '달팽이', '모기'], RIGHT = ['오리', '타조', '까치', '거위', '까마귀'];
-const SIZE = { 고래: 1.7, 상어: 1.4, 코끼리: 1.3, 기린: 1.3, 하마: 1.2, 곰: 1.15, 말: 1.15, 사자: 1.15, 호랑이: 1.15, 악어: 1.3, 타조: 1.2, 쥐: .8, 조개: .7, 새우: .8, 해마: .9, 돌고래: 1.4, 가오리: 1.3, 참치: 1.35, 바다사자: 1.3, 물개: 1.1, 고등어: .95, 복어: .9, 불가사리: .75 };
-['개미', '모기', '파리', '벌', '나비', '거미', '매미', '메뚜기', '귀뚜라미', '무당벌레', '사마귀', '잠자리', '달팽이'].forEach(w => SIZE[w] = .72);
+const BODY = { 소: '#fff6e6', 사자: '#f7bd55', 하마: '#a99ac4', 너구리: '#a4a6b3', 여우: '#ee7a30', 쥐: '#a9b0c0', 토끼: '#ffffff', 돼지: '#ffb0c2', 코끼리: '#9db0cc', 두꺼비: '#9aa055', 곰: '#a86d45', 말: '#c47a48', 양: '#ffffff', 사슴: '#cf8f52', 기린: '#ffd36a', 강아지: '#f3d3a0', 고양이: '#f7b562', 호랑이: '#f79a36', 비버: '#9a6238', 치타: '#ffc95a', 라마: '#f7e6c8', 카피바라: '#b98a5c', 노루: '#c98350', 고라니: '#dba468', 오소리: '#6a6a78', 개구리: '#7ed957', 하이에나: '#c4a97f', 퓨마: '#d99a66', 재규어: '#f7a93a', 야크: '#5a3d2e', 원숭이: '#8a5a38', 판다: '#ffffff', 고릴라: '#45434f', 코알라: '#a9b5c7', 캥거루: '#d2925c', 다람쥐: '#cf8347', 염소: '#fbf8f2' };
+// 다 자란 공룡은 진짜 이름을 알려 준다
+const FULL = { 티라노: '티라노사우루스', 스피노: '스피노사우루스', 브라키오: '브라키오사우루스', 스테고: '스테고사우루스', 트리케라: '트리케라톱스', 테리지노: '테리지노사우루스' };
+const SEA = ['고니', '가자미', '고래', '상어', '문어', '해마', '새우', '가오리', '해파리', '연어', '복어', '참치', '오징어', '고등어', '돌고래'], FLY = ['제비', '박쥐', '독수리', '나비', '모기', '파리', '벌', '잠자리'], SHORE = ['소라', '게', '조개', '거북이', '악어', '펭귄', '바다사자', '물개', '불가사리'];
+const LEFT = ['가자미', '이구아나', '바구미', '자라', '티라노', '스피노', '브라키오', '제비', '지네', '스테고', '트리케라', '테리지노', '키위', '따오기', '참새', '연어', '복어', '참치', '고등어', '돌고래', '바다사자', '고래', '상어', '해마', '새우', '개미', '메뚜기', '사마귀', '귀뚜라미', '벌', '뱀', '악어', '거북이', '달팽이', '모기'], RIGHT = ['고니', '두루미', '오리', '타조', '까치', '거위', '까마귀'];
+const SIZE = { 브라키오: 1.9, 티라노: 1.75, 스피노: 1.75, 테리지노: 1.6, 스테고: 1.6, 트리케라: 1.6, 야크: 1.2, 고릴라: 1.2, 라마: 1.15, 캥거루: 1.15, 두루미: 1.15, 독수리: 1.1, 소라: .75, 참새: .72, 제비: .8, 박쥐: .8, 키위: .8, 다람쥐: .8, 자라: .85, 고래: 1.7, 상어: 1.4, 코끼리: 1.3, 기린: 1.3, 하마: 1.2, 곰: 1.15, 말: 1.15, 사자: 1.15, 호랑이: 1.15, 악어: 1.3, 타조: 1.2, 쥐: .8, 조개: .7, 새우: .8, 해마: .9, 돌고래: 1.4, 가오리: 1.3, 참치: 1.35, 바다사자: 1.3, 물개: 1.1, 고등어: .95, 복어: .9, 불가사리: .75 };
+['바구미', '지네', '개미', '모기', '파리', '벌', '나비', '거미', '매미', '메뚜기', '귀뚜라미', '무당벌레', '사마귀', '잠자리', '달팽이'].forEach(w => SIZE[w] = .72);
 
 // 꾸미기 물건 [값, 크기, 그림]
 const DECO = {
@@ -51,6 +54,8 @@ IM.palm = img(ln('M52 96Q44 66 54 38', '#a9744a', 9) + pa('M54 38Q28 18 6 34q24-
 const EC = [['#ffe3d3', '#ff9d7a'], ['#e0f1ff', '#6fb4f2'], ['#f3e6ff', '#c79bf0'], ['#fff3c4', '#ffc93a'], ['#dff5e0', '#6fc27c']];
 const eggArt = i => { const [a, b] = EC[i % EC.length]; return pa('M50 6C70 6 84 40 84 62q0 32-34 32T16 62C16 40 30 6 50 6z', a) + pa('M62 12Q84 34 84 62q0 32-34 32-12 0-20-5 56 0 32-77z', b).replace('/>', ' opacity=".4"/>') + el(36, 46, 7, 7, b) + el(62, 36, 6, 6, b) + el(58, 68, 9, 9, b) + el(32, 72, 5, 5, b); };
 EC.forEach((_, i) => IM['egg' + i] = img(eggArt(i)));
+// 100마리를 매번 벡터로 그리면 태블릿이 느려지므로 한 번만 그려 두고 쓴다
+for (const k in IM) { const i = IM[k]; i.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = (SIZE[k] || 1) > 1.25 || DECO[k] ? 560 : 320; c.getContext('2d').drawImage(i, 0, 0, n, n); IM[k] = c; }; }
 
 // ---------- 저장
 const blank = () => ({ stars: 0, free: 1, fr: {}, deco: [], cnt: {}, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
@@ -74,7 +79,7 @@ const nF = () => Object.keys(S.fr).length;
 function size() {
   const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d;
   sc = Math.max(h / 900, .56); vw = w / sc; vh = h / sc; x.setTransform(d, 0, 0, d, 0, 0);
-  const bar = (h < 480 ? 66 : 92) / sc; gT = vh * .31; gB = vh - bar - Math.min(165, vh * .2); Ww = 880 + nF() * 24; clampCam();
+  const bar = (h < 480 ? 66 : 92) / sc; gT = vh * .31; gB = vh - bar - Math.min(165, vh * .2); Ww = 880 + nF() * 30; clampCam();
   for (const a of G.A) { const b = area(a.w); a.y = Math.min(b[1], Math.max(b[0], a.y)); a.ty = a.y; }
 }
 const clampCam = () => { const m = 90; G.cam = vw > Ww + m * 2 ? (Ww - vw) / 2 : Math.max(-m, Math.min(Ww + m - vw, G.cam)); };
@@ -110,7 +115,7 @@ function care(a) {
     focus(a); say(q + '!'); beep([660, 880]); G.fly.push({ k: q, x: G.cam + vw / 2, y: vh, to: a, a: 0, done: () => {
       a.hop = 1; const s = sizeOf(a); heart(a.x, a.y - s); star(bad ? 2 : 3, a.x, a.y - s);
       if (kind === 'wash') { a.wash = 3; burst(a.x, a.y - s / 2, ['#dff5ff', '#fff', '#a9def5'], 22); } if (kind === 'play') { a.ball = 6; }
-      if (stageOf(a.w) > was) { beep([523, 659, 784, 1046, 1318]); burst(a.x, a.y - s / 2, PARTY, 34, 320); tag('쑥!', a.x, a.y - s - 30, 60); setTimeout(() => say(stageOf(a.w) === 2 ? `${iga(a.w)} 다 컸다!` : `${iga(a.w)} 쑥 자랐어!`), 700); } else { beep(GOOD); setTimeout(() => say(kind === 'eat' ? '냠냠! 고마워!' : kind === 'wash' ? '뽀글뽀글!' : '고마워!'), 600); }
+      if (stageOf(a.w) > was) { beep([523, 659, 784, 1046, 1318]); burst(a.x, a.y - s / 2, PARTY, 34, 320); tag('쑥!', a.x, a.y - s - 30, 60); if (stageOf(a.w) === 2 && FULL[a.w]) setTimeout(() => tag(FULL[a.w], a.x, a.y - s - 30, 40, 4), 1300); setTimeout(() => say(stageOf(a.w) === 2 ? `${iga(a.w)} 다 컸다!${FULL[a.w] ? ` 내 진짜 이름은 ${FULL[a.w]}!` : ''}` : `${iga(a.w)} 쑥 자랐어!`), 700); } else { beep(GOOD); setTimeout(() => say(kind === 'eat' ? '냠냠! 고마워!' : kind === 'wash' ? '뽀글뽀글!' : '고마워!'), 600); }
     } });
   });
 }
@@ -143,7 +148,7 @@ function hatch(q) {
   });
 }
 function join(q, X, g) {
-  S.fr[q] = { c: 0 }; if (g) S.fr[q].g = 1; save(); const old = Ww; Ww = 880 + nF() * 24; hud();
+  S.fr[q] = { c: 0 }; if (g) S.fr[q].g = 1; save(); const old = Ww; Ww = 880 + nF() * 30; hud();
   const a = put(q, Math.max(80, Math.min(Ww - 80, X))); a.y = a.ty = (area(q)[0] + area(q)[1]) / 2; a.born = 1; a.t = 4; focus(a); burst(a.x, a.y - 50, PARTY, 40, 340); beep([523, 659, 784, 1046, 1318]); tag(q, a.x, a.y - 120, 58, 3.500);
   say(g ? `우아, 반짝이는 ${q}! ${cry(q)}` : `${q}! ${cry(q)}`); return a;
 }
@@ -225,7 +230,7 @@ function step(d) {
   const tr = S.deco.filter(o => o.k === '방방');
   for (const a of G.A) {
     a.ph += d * (FLY.includes(a.w) ? 5 : 3); a.t -= d; a.hop = Math.max(0, a.hop - d * 1.300); if (a.wash) a.wash = Math.max(0, a.wash - d); if (a.ball) a.ball = Math.max(0, a.ball - d); if (a.born) a.born = Math.max(0, a.born - d * 1.500);
-    a.zz = night > .8 && !a.want && a.w !== '귀뚜라미' && (a.ph * 7 | 0) >= 0 && FR.findIndex(f => f[0] === a.w) % 3 !== 0; if (a.zz) { a.go = 0; continue; }
+    a.zz = night > .8 && !a.want && !['귀뚜라미', '부엉이', '박쥐'].includes(a.w) && (a.ph * 7 | 0) >= 0 && FR.findIndex(f => f[0] === a.w) % 3 !== 0; if (a.zz) { a.go = 0; continue; }
     if (a.on) { const o = a.on, y = o.y * vh; a.bt = (a.bt || 0) + d; a.x += (o.x - a.x) * d * 8; a.y += (y - 2 - a.y) * d * 8; a.go = 0; if (a.bt > 6 || !S.deco.includes(o)) { a.on = null; a.bt = 0; a.t = 0; } continue; }
     const dx = a.tx - a.x, dy = a.ty - a.y, r = Math.hypot(dx, dy); a.go = r > 5;
     if (a.go) { const v = (a.run ? 120 : 44) * (SIZE[a.w] > 1.2 ? .8 : 1); a.x += dx / r * v * d; a.y += dy / r * v * d; if (Math.abs(dx) > 3) a.f = dx > 0 ? 1 : -1; if (r < 12 && a.to) { a.on = a.to; a.to = null; } }
@@ -299,7 +304,8 @@ function draw() {
   x.fillStyle = lerp('#79c067', '#40607f', n); for (let i = 0; i < Ww / 60; i++) { const a = 60 + (i * 97) % (Ww - 120), y = gT + 60 + (i * 71) % Math.max(20, gB - gT - 60); x.beginPath(); x.ellipse(a, y, 34, 9, 0, 0, 7); x.fill(); }
   x.drawImage(IM.palm, 4, gT - 96, 150, 150); x.drawImage(IM.palm, Ww - 160, gT - 84, 140, 140);
   if (!nF()) { const s = 130, b = Math.sin(T * 6) * .06; x.fillStyle = '#0002'; x.beginPath(); x.ellipse(Ww / 2, (gT + gB) / 2 + 60, 50, 12, 0, 0, 7); x.fill(); x.save(); x.translate(Ww / 2, (gT + gB) / 2 + 60); x.rotate(b); x.drawImage(IM.egg1, -s / 2, -s, s, s); x.restore(); txt('톡!', Ww / 2, (gT + gB) / 2 - 100 + Math.sin(T * 5) * 7, 46, '#fff', '#17335c'); }
-  const L = [...S.deco.map(o => [o.k === '연못' ? o.y * vh - 60 : o.y * vh, () => deco(o)]), ...G.A.map(a => [a.y + (a.on ? 4 : 0), () => animal(a)])].sort((a, b) => a[0] - b[0]);
+  const seen = a => a.x > G.cam - 170 && a.x < G.cam + vw + 170;
+  const L = [...S.deco.map(o => [o.k === '연못' ? o.y * vh - 60 : o.y * vh, () => deco(o)]), ...G.A.filter(seen).map(a => [a.y + (a.on ? 4 : 0), () => animal(a)])].sort((a, b) => a[0] - b[0]);
   if (G.bt) L.push([0, () => { const b = G.bt, y = gB + 118 + Math.sin(T * 3) * 4; x.fillStyle = '#b9793f'; x.beginPath(); x.moveTo(b.x - 84, y - 24); x.lineTo(b.x + 84, y - 24); x.lineTo(b.x + 58, y + 14); x.lineTo(b.x - 58, y + 14); x.fill(); x.fillStyle = '#fffdf4'; x.beginPath(); x.moveTo(b.x + 30, y - 30); x.lineTo(b.x + 30, y - 150); x.lineTo(b.x + 92, y - 44); x.fill(); x.fillStyle = '#7a4b2a'; x.fillRect(b.x + 24, y - 152, 6, 130); if (!b.off) x.drawImage(IM[b.w], b.x - 66, y - 96, 78, 78); }]);
   ASK = []; for (const [, f] of L) f();
   if (n > .02) { x.fillStyle = `rgba(20,24,80,${n * .3})`; x.fillRect(G.cam, gT - 100, vw, vh); for (const o of S.deco) if (o.k === '모닥불' || o.k === '집' || o.k === '텐트') { const y = o.y * vh - 40, r = x.createRadialGradient(o.x, y, 4, o.x, y, 170); r.addColorStop(0, `rgba(255,190,80,${n * .55})`); r.addColorStop(1, 'rgba(255,190,80,0)'); x.fillStyle = r; x.fillRect(o.x - 170, y - 170, 340, 340); } }
@@ -320,7 +326,8 @@ $('adult').onclick = () => { $('unit').value = String(S.unit); $('read').value =
 $('close').onclick = () => $('dlg').close();
 $('reset').onclick = e => { if (e.target.textContent !== '정말 지울까요?') { e.target.textContent = '정말 지울까요?'; return; } const seen = S.seen; S = blank(); S.seen = seen; save(); location.reload(); };
 document.fonts?.load('40px Jua', '가나').catch(() => {});
-visitors(); size(); for (const q in S.fr) if (IM[q]) put(q); G.cam = (Ww - vw) / 2; clampCam(); hud();
+visitors(); size(); { const all = shuf(Object.keys(S.fr).filter(q => IM[q])); all.forEach((q, i) => put(q, 80 + (Ww - 160) * (i + Math.random()) / all.length)); }   // 한곳에 몰리지 않게 고루 흩어 놓는다
+ G.cam = (Ww - vw) / 2; clampCam(); hud();
 let lt = 0; const loop = t => { const d = Math.min(.05, (t - lt) / 1000 || 0); lt = t; if (!document.hidden && !$('dlg').open) step(d); draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
