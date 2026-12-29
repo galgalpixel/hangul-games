@@ -61,8 +61,7 @@ const save = () => { S.at = Date.now(); try { localStorage.setItem('hangulisland
 // ---------- 소리
 let ac; const beep = (fs, type = 'triangle', gap = .08, vol = .12) => { if (S.mute) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); fs.forEach((q, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * gap; o.type = type; o.frequency.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .17); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .18); }); } catch (e) {} };
 const GOOD = [523, 659, 784, 1046];
-const say = t => { if (S.mute) return; const sy = window.speechSynthesis; if (!sy) return; sy.cancel(); const u = new SpeechSynthesisUtterance(t), v = sy.getVoices().find(x => /^ko/i.test(x.lang)); u.lang = 'ko-KR'; if (v) u.voice = v; u.rate = .85; u.pitch = 1.15; sy.speak(u); };
-try { window.speechSynthesis?.getVoices(); } catch (e) {}
+const say = t => { if (!S.mute) VOICE.speak(t); };
 const HEAR = '<button class="hear" id="hear" aria-label="들어 보기"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg></button>';
 const aloud = w => S.mute ? false : S.read === 'on' || S.read === 'auto' && (S.cnt[w] || 0) < 2;
 

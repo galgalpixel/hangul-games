@@ -106,6 +106,7 @@ dialog label{display:grid;gap:4px;margin:12px 0}select{font-family:inherit;font-
 <p><strong id="sum">지금까지 만든 글자</strong></p><div id="log"></div>
 <p>소리가 안 나면 기기 음량과 한국어 음성 설정을 확인해 주세요.</p>
 <div class="row"><button class="pri" id="close">닫기</button><button id="reset">처음부터 다시</button></div></dialog>
+<script src="../voice.js"></script>
 <script src="../words.js"></script>
 <script>
 {
@@ -124,9 +125,7 @@ const stage=()=>S.egg<3?0:S.fed<5?1:S.fed<12?2:3;
 
 // 소리
 let ac;const beep=(...f)=>{if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=q;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)})}catch(e){}};
-const say=t=>{if(S.mute)return;const sy=window.speechSynthesis,v=sy?.getVoices().find(x=>/^ko/i.test(x.lang));
- if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(v)u.voice=v;u.rate=.8;u.pitch=1.15;sy.speak(u)};
-try{window.speechSynthesis?.getVoices()}catch(e){}
+const say=t=>{if(!S.mute)VOICE.speak(t)};
 const talk=(t,s=t)=>{$('say').textContent=t;if(s)say(s)};
 
 // 친구 그림

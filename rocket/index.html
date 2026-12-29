@@ -67,6 +67,7 @@ dialog label{display:grid;gap:4px;margin:10px 0}select{font-family:inherit;font-
 <label>자음 읽는 법<select id="cname"><option value="sound">그, 느, 드 (소리)</option><option value="name">기역, 니은, 디귿 (이름)</option></select></label>
 <p><strong id="sum">지금까지 만든 글자</strong></p><div id="log"></div>
 <div class="row"><button class="pri" id="close">닫기</button><button id="reset">기록 지우기</button></div></dialog>
+<script src="../voice.js"></script>
 <script src="../words.js"></script>
 <script>
 {
@@ -98,9 +99,7 @@ let ac,nb;const au=()=>{ac=ac||new (window.AudioContext||window.webkitAudioConte
 const beep=(fs,type='triangle',gap=.08,vol=.12)=>{if(S.mute)return;try{au();fs.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)})}catch(e){}};
 const noise=(d,f0,f1,vol)=>{if(S.mute)return;try{au();if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nb;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+d)}catch(e){}};
-const say=t=>{if(S.mute)return;const sy=window.speechSynthesis,v=sy?.getVoices().find(x=>/^ko/i.test(x.lang));
- if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(v)u.voice=v;u.rate=.85;u.pitch=1.15;sy.speak(u)};
-try{window.speechSynthesis?.getVoices()}catch(e){}
+const say=t=>{if(!S.mute)VOICE.speak(t)};
 
 const cv=$('cv'),x=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let w=0,h=0,pw=0,px=0,ry=0;

@@ -28,7 +28,7 @@ main img{position:absolute;z-index:1}
 .is img{height:92%;right:3%;bottom:3%}
 .dn img{height:80%;right:5%;bottom:9%}
 dialog{border:0;border-radius:24px;background:var(--paper);color:var(--ink);width:min(440px,calc(100% - 24px));padding:20px;font-size:17px;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;margin:0 0 10px}dialog p{margin:0 0 14px}dialog button{background:#e2ecf5}dialog .red{background:#c93522;color:#fff}dialog .pri{background:#17497a;color:#fff}
+dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;margin:0 0 10px}dialog p{margin:0 0 14px}dialog label{display:grid;gap:4px;margin:0 0 14px}select{font-family:inherit;font-size:16px;height:46px;width:100%;border:2px solid #a9b6c4;border-radius:12px;background:#fff;color:var(--ink);padding:0 10px}summary{cursor:pointer;min-height:44px;line-height:44px}dialog button{background:#e2ecf5}dialog .red{background:#c93522;color:#fff}dialog .pri{background:#17497a;color:#fff}
 @media (min-aspect-ratio:1/1){main{grid-template:minmax(0,1fr)/repeat(4,minmax(0,1fr))}main b{top:9%;transform:none;font-size:clamp(26px,4vw,46px)}
 .egg .m{height:auto;width:64%;right:4%}.egg .e{display:block;height:auto;width:42%;right:56%}.rk img{height:auto;width:46%;right:26%;top:auto;bottom:10%}.is img{height:auto;width:92%;right:3%;bottom:4%}.dn img{height:auto;width:84%;right:7%;bottom:9%}}
 </style></head><body>
@@ -39,16 +39,17 @@ dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;mar
 <a class="rk" href="rocket/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#2a2f86" d="M0 0h400v400H0z"/><g fill="#fff"><circle cx="40" cy="150" r="3"/><circle cx="120" cy="250" r="2"/><circle cx="190" cy="140" r="3"/><circle cx="230" cy="265" r="2"/><circle cx="372" cy="150" r="3"/><circle cx="350" cy="240" r="2"/><circle cx="90" cy="60" r="3"/><circle cx="300" cy="50" r="2"/><circle cx="60" cy="340" r="3"/><circle cx="330" cy="350" r="3"/></g><circle cx="215" cy="190" r="17" fill="#ff9b6a"/><ellipse cx="215" cy="190" rx="30" ry="6" fill="none" stroke="#ffe0a8" stroke-width="4" transform="rotate(-16 215 190)"/></svg><img src="art/rocket.svg" alt=""><b>글자<br>로켓<small>듣고 골라 먹기</small></b></a>
 <a class="dn" href="dino/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ff9e5a" d="M0 0h400v400H0z"/><path d="M0 316q90-60 200-20t200-10v114H0z" fill="#f2bf72"/><path d="M0 372h400v28H0z" fill="#c9803f"/><path d="M0 360h400v16H0z" fill="#ffe09a"/></svg><img src="art/dino.svg" alt=""><b>박치기<br>공룡<small>읽고 들이받기</small></b></a>
 </main>
-<dialog id="dlg"><h2>소리 확인</h2><p id="msg"></p><button class="pri" id="again">다시 듣기</button> <button id="close">닫기</button></dialog>
+<dialog id="dlg"><h2>소리 확인</h2><p id="msg"></p><label id="vbox" hidden>목소리 고르기<select id="vsel"></select></label><label>읽는 빠르기<select id="rsel"><option value="0.75">천천히</option><option value="0.9">보통</option><option value="1.05">조금 빠르게</option></select></label><details><summary>기계음처럼 들리나요?</summary><p>이 소리는 기기에 들어 있는 음성이에요. 기기 설정에서 ‘글자 읽어주기’나 ‘TTS’를 검색해 음성 엔진을 바꾸거나 고품질 한국어 음성을 받으면 더 자연스러워져요. 바꾼 뒤에는 브라우저를 완전히 닫았다가 다시 열어 주세요.</p></details><button class="pri" id="again">다시 듣기</button> <button id="close">닫기</button></dialog>
 <dialog id="adl"><h2>모두 처음부터 다시</h2><p>네 게임의 기록을 이 기기에서 모두 지워요. 동물 섬의 친구와 꾸민 물건, 별, 키우던 친구, 만든 낱말, ‘어른’ 메뉴 설정까지 처음 상태로 돌아가요. 지운 기록은 되살릴 수 없어요.</p><p>한 게임만 지우려면 그 게임 안의 ‘어른’ 버튼에서 할 수 있어요.</p><p id="done" role="status" hidden>모두 지웠어요. 이제 처음부터 시작해요.</p><button id="wipe" class="red">모두 지우기</button> <button id="adc">닫기</button></dialog>
+<script src="voice.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),sy=window.speechSynthesis;
-const voice=()=>sy?.getVoices().find(v=>/^ko/i.test(v.lang));
-const test=()=>{const v=voice();
- $('msg').textContent=!sy?'이 브라우저는 글자를 읽어 주지 못해요. 크롬이나 사파리로 열어 주세요.':v?'“가, 나, 다. 나비!”라고 들리면 준비 끝이에요. 안 들리면 기기의 미디어 음량을 올려 주세요.':'한국어 음성을 찾지 못했어요. 지금 소리가 안 들리면 기기 설정에서 ‘텍스트 음성 변환’을 찾아 한국어 음성을 설치해 주세요.';
- if(sy){sy.cancel();const u=new SpeechSynthesisUtterance('가, 나, 다. 나비!');u.lang='ko-KR';if(v)u.voice=v;u.rate=.85;sy.speak(u)}};
-try{sy?.getVoices()}catch(e){}
+const $=i=>document.getElementById(i),{sy}=VOICE;
+const fill=()=>{const a=VOICE.list(),v=VOICE.pick();$('vbox').hidden=a.length<2;$('vsel').replaceChildren(...a.map((q,i)=>{const o=document.createElement('option');o.value=q.voiceURI;o.textContent=`${i+1}번 목소리 (${q.name})`;o.selected=q===v;return o}));$('rsel').value=String(VOICE.load().r||.9);
+ $('msg').textContent=!sy?'이 브라우저는 글자를 읽어 주지 못해요. 크롬이나 사파리로 열어 주세요.':v?'“나비야, 안녕?”이라고 들리면 준비 끝이에요. 안 들리면 기기의 미디어 음량을 올려 주세요.':'한국어 음성을 찾지 못했어요. 지금 소리가 안 들리면 기기 설정에서 ‘글자 읽어주기’나 ‘TTS’를 찾아 한국어 음성을 설치해 주세요.'};
+const test=()=>{fill();VOICE.speak('나비야, 안녕? 가, 나, 다. 토끼는 깡충깡충!')};
+if(sy)sy.onvoiceschanged=()=>{if($('dlg').open)fill()};
+$('vsel').onchange=e=>{VOICE.set({v:e.target.value});test()};$('rsel').onchange=e=>{VOICE.set({r:+e.target.value});test()};
 $('chk').onclick=()=>{$('dlg').showModal();test()};$('again').onclick=test;$('close').onclick=()=>$('dlg').close();
 // 네 게임의 저장 기록을 한꺼번에 지운다. 두 번 눌러야 지워진다
 const ask=b=>{$('wipe').textContent=b?'정말 모두 지울까요?':'모두 지우기'};let sure=false;
