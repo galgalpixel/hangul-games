@@ -1,11 +1,11 @@
 // 한 번 열어 두면 인터넷 없이도 열린다. 저장본을 먼저 보여 주고, 뒤에서 새 버전을 받아 다음에 열 때 쓴다.
-const NAME = 'hangul-games-v1';
+const NAME = 'hangul-games-v2';
 const FONT = 'https://fonts.googleapis.com/css2?family=Jua&display=swap';
-const FILES = ['./', 'egg/', 'rocket/', 'dino/', 'manifest.webmanifest', 'art/egg.svg', 'art/momo.svg', 'art/rocket.svg', 'art/dino.svg', 'art/icon-192.png', 'art/icon-512.png'];
+const FILES = ['./', 'egg/', 'rocket/', 'dino/', 'words.js', 'manifest.webmanifest', 'art/egg.svg', 'art/momo.svg', 'art/rocket.svg', 'art/dino.svg', 'art/icon-192.png', 'art/icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(NAME);
-  await c.addAll(FILES);
+  await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
   await fetch(FONT, { mode: 'no-cors' }).then(r => c.put(FONT, r)).catch(() => {});
   await self.skipWaiting();
 })()));
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   const ours = u.origin === location.origin, font = u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
   if (q.method !== 'GET' || !(ours || font)) return;
   const live = (async () => {
-    const r = await fetch(q);
+    const r = await (ours ? fetch(q.url, { cache: 'no-cache' }) : fetch(q));
     if (r.ok || r.type === 'opaque') await (await caches.open(NAME)).put(q, r.clone());
     return r;
   })();
