@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>한글 놀이터</title>
+<meta name="description" content="어린이용 한글 게임 세 가지: 글자 먹는 알, 글자 로켓, 박치기 공룡">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="art/icon-192.png"><link rel="apple-touch-icon" href="art/icon-180.png">
+<meta name="theme-color" content="#17497a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c2b3d;--paper:#fffdf4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#17497a;color:var(--ink);font:18px/1.4 Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--paper)}
+h1{font-size:28px;line-height:1.05;font-weight:400;margin:0 auto 0 0}
+button{font:inherit;border:0;border-radius:99px;min-height:44px;padding:0 18px;background:var(--paper);color:var(--ink);cursor:pointer}
+main{display:grid;grid-template-rows:repeat(3,minmax(150px,1fr));overflow:auto}
+main a{position:relative;overflow:hidden;color:inherit;text-decoration:none;display:block}
+main a:active{filter:brightness(.94)}
+a:focus-visible,button:focus-visible{outline:5px solid #e5432d;outline-offset:-5px}
+main svg.bg{position:absolute;inset:0;width:100%;height:100%}
+main b{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-weight:400;font-size:clamp(32px,9.5vw,46px);line-height:1.02;color:var(--paper);-webkit-text-stroke:9px #17335c;paint-order:stroke fill;z-index:2}
+main b small{display:block;font-size:19px;margin-top:8px;-webkit-text-stroke-width:6px}
+main img{position:absolute;z-index:1}
+.egg .m{height:86%;right:8%;bottom:4%}.egg .e{height:58%;right:calc(8% + 25vh*.86*.62);bottom:4%;display:none}
+.rk img{height:112%;right:12%;top:3%;transform:rotate(14deg)}
+.dn img{height:80%;right:5%;bottom:9%}
+dialog{border:0;border-radius:24px;background:var(--paper);color:var(--ink);width:min(440px,calc(100% - 24px));padding:20px;font-size:17px;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;margin:0 0 10px}dialog p{margin:0 0 14px}dialog button{background:#e2ecf5}dialog .pri{background:#17497a;color:#fff}
+@media (min-aspect-ratio:1/1){main{grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr))}main b{top:9%;transform:none;font-size:clamp(26px,4vw,46px)}
+.egg .m{height:auto;width:64%;right:4%}.egg .e{display:block;height:auto;width:42%;right:56%}.rk img{height:auto;width:46%;right:26%;top:auto;bottom:10%}.dn img{height:auto;width:84%;right:7%;bottom:9%}}
+</style></head><body>
+<header><h1>한글 놀이터</h1><button id="chk">소리 확인</button></header>
+<main>
+<a class="egg" href="egg/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffd44a" d="M0 0h400v400H0z"/><path d="M0 330q110-50 220-14t180-12v96H0z" fill="#8fce7a"/><path d="M0 368q120-34 230-10t170-10v52H0z" fill="#46a354"/></svg><img class="e" src="art/egg.svg" alt=""><img class="m" src="art/momo.svg" alt=""><b>글자<br>먹는 알<small>합쳐서 키우기</small></b></a>
+<a class="rk" href="rocket/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#2a2f86" d="M0 0h400v400H0z"/><g fill="#fff"><circle cx="40" cy="150" r="3"/><circle cx="120" cy="250" r="2"/><circle cx="190" cy="140" r="3"/><circle cx="230" cy="265" r="2"/><circle cx="372" cy="150" r="3"/><circle cx="350" cy="240" r="2"/><circle cx="90" cy="60" r="3"/><circle cx="300" cy="50" r="2"/><circle cx="60" cy="340" r="3"/><circle cx="330" cy="350" r="3"/></g><circle cx="215" cy="190" r="17" fill="#ff9b6a"/><ellipse cx="215" cy="190" rx="30" ry="6" fill="none" stroke="#ffe0a8" stroke-width="4" transform="rotate(-16 215 190)"/></svg><img src="art/rocket.svg" alt=""><b>글자<br>로켓<small>듣고 골라 먹기</small></b></a>
+<a class="dn" href="dino/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ff9e5a" d="M0 0h400v400H0z"/><path d="M0 316q90-60 200-20t200-10v114H0z" fill="#f2bf72"/><path d="M0 372h400v28H0z" fill="#c9803f"/><path d="M0 360h400v16H0z" fill="#ffe09a"/></svg><img src="art/dino.svg" alt=""><b>박치기<br>공룡<small>읽고 들이받기</small></b></a>
+</main>
+<dialog id="dlg"><h2>소리 확인</h2><p id="msg"></p><button class="pri" id="again">다시 듣기</button> <button id="close">닫기</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),sy=window.speechSynthesis;
+const voice=()=>sy?.getVoices().find(v=>/^ko/i.test(v.lang));
+const test=()=>{const v=voice();
+ $('msg').textContent=!sy?'이 브라우저는 글자를 읽어 주지 못해요. 크롬이나 사파리로 열어 주세요.':v?'“가, 나, 다. 나비!”라고 들리면 준비 끝이에요. 안 들리면 기기의 미디어 음량을 올려 주세요.':'한국어 음성을 찾지 못했어요. 지금 소리가 안 들리면 기기 설정에서 ‘텍스트 음성 변환’을 찾아 한국어 음성을 설치해 주세요.';
+ if(sy){sy.cancel();const u=new SpeechSynthesisUtterance('가, 나, 다. 나비!');u.lang='ko-KR';if(v)u.voice=v;u.rate=.85;sy.speak(u)}};
+try{sy?.getVoices()}catch(e){}
+$('chk').onclick=()=>{$('dlg').showModal();test()};$('again').onclick=test;$('close').onclick=()=>$('dlg').close();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
