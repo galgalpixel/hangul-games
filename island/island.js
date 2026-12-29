@@ -53,7 +53,7 @@ const eggArt = i => { const [a, b] = EC[i % EC.length]; return pa('M50 6C70 6 84
 EC.forEach((_, i) => IM['egg' + i] = img(eggArt(i)));
 
 // ---------- 저장
-const blank = () => ({ stars: 0, free: 3, fr: {}, deco: [], cnt: {}, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
+const blank = () => ({ stars: 0, free: 1, fr: {}, deco: [], cnt: {}, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
 let S = blank();
 try { S = { ...S, ...JSON.parse(localStorage.getItem('hangulisland') || '{}') }; } catch (e) {}
 const save = () => { S.at = Date.now(); try { localStorage.setItem('hangulisland', JSON.stringify(S)); } catch (e) {} };
@@ -70,6 +70,7 @@ const aloud = w => S.mute ? false : S.read === 'on' || S.read === 'auto' && (S.c
 const cv = $('cv'), x = cv.getContext('2d');
 let w = 0, h = 0, sc = 1, vw = 0, vh = 0, gT = 0, gB = 0, Ww = 900;
 const G = window.game = { cam: 0, cv: 0, time: 0, day: 0, A: [], bits: [], tags: [], fly: [], bal: null, find: null, evt: 32, evn: 0, wt: 3, edit: false, drag: null, boat: [], sheet: '', shoot: null, egg: 1 };
+const COST = 8, free = () => S.free && !F('소');   // 공짜 알은 첫 친구 소 하나뿐
 const nF = () => Object.keys(S.fr).length;
 function size() {
   const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d;
@@ -86,7 +87,7 @@ const scaleY = y => .82 + .3 * Math.max(0, Math.min(1, (y - gT) / Math.max(1, gB
 const sizeOf = a => [82, 106, 130][stageOf(a.w)] * (SIZE[a.w] || 1) * scaleY(a.y);
 
 const hud = () => { $('stars').textContent = S.stars; $('mute').textContent = S.mute ? '소리 끔' : '소리 켬'; $('mute').setAttribute('aria-pressed', !!S.mute); $('cntF').textContent = `친구 ${nF()}/${FR.length}`;
-  const left = FR.length - nF(), can = left && (S.free || S.stars >= 8); $('bEgg').className = can ? 'new' : ''; $('bEgg').innerHTML = `<svg viewBox="0 0 100 100">${eggArt(1)}</svg>` + (left ? S.free ? '새 알!' : '<span>알 <small>별 8개</small></span>' : '다 모았다!'); };
+  const left = FR.length - nF(), can = left && (free() || S.stars >= COST); $('bEgg').className = can ? 'new' : ''; $('bEgg').innerHTML = `<svg viewBox="0 0 100 100">${eggArt(1)}</svg>` + (left ? free() ? '새 알!' : `<span>새 알 <small>별 ${COST}개</small></span>` : '다 모았다!'); };
 const star = (n, X, Y) => { S.stars += n; hud(); for (let i = 0; i < Math.min(n, 8); i++) G.fly.push({ k: 'star', x: X + rnd(-20, 20), y: Y + rnd(-20, 20), hud: 1, a: -i * .07 }); };
 const burst = (X, Y, cols, n, p = 230) => { for (let i = 0; i < n && G.bits.length < 220; i++) { const a = Math.random() * 6.283, r = rnd(.2, 1) * p; G.bits.push({ x: X, y: Y, vx: Math.cos(a) * r, vy: Math.sin(a) * r - 90, l: rnd(.5, 1), r: rnd(3, 8), c: any(cols) }); } };
 const heart = (X, Y, n = 5) => { for (let i = 0; i < n; i++) G.bits.push({ x: X + rnd(-30, 30), y: Y, vx: rnd(-20, 20), vy: rnd(-120, -60), l: rnd(.8, 1.400), r: rnd(9, 15), h: 1 }); };
@@ -116,14 +117,21 @@ function care(a) {
 }
 const focus = a => G.goto = a.x - vw / 2;
 
-// 알 깨우기: 이름을 듣고 글자를 차례로 고른다
-function hatch() {
+// 새 알: 첫 알은 소가 공짜로 나오고, 그다음부터는 그림자를 보고 고른다. 별은 태어날 때 쓴다
+function egg() {
   const lock = FR.filter(a => !F(a[0]));
   if (!lock.length) { say('친구를 모두 모았어!'); return; }
-  if (!S.free && S.stars < 8) { beep([240, 200], 'square', .1, .05); const n = 8 - S.stars; tag(`별 ${n}개 더!`, G.cam + vw / 2, vh * .5, 46); say(`별이 ${n}개 더 필요해! 친구들을 돌봐 줘!`); return; }
-  const near = S.unit ? lock.filter(a => a[3] === S.unit) : [], c = (near.length ? shuf(near) : lock.slice(0, nF() ? 4 : 1)), q = any(c.slice(0, 4))[0], k = nF() ? Math.random() * EC.length | 0 : 1, need = [...q]; let i = 0, bad = 0;
+  if (free()) { hatch('소'); return; }
+  const near = S.unit ? lock.filter(a => a[3] === S.unit) : [], six = (near.length ? near : lock).slice(0, 6), less = Math.max(0, COST - S.stars), need = `별이 ${less}개 더 필요해!`;
+  open('choose', `<h2>누구를 깨울까?</h2><div class="shade">${six.map((a, i) => `<button data-w="${a[0]}" aria-label="${i + 1}번째 그림자">${svg(a[2])}</button>`).join('')}</div><span class="cost">${less ? need : `별 ${COST}개로 한 친구를 깨울 수 있어!`}</span>`);
+  $('sheet').style.maxHeight = ''; say(less ? need : '누구를 깨울까?');
+  $('sheet').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { if (S.stars < COST) { beep([240, 200], 'square', .1, .05); say(`${need} 친구들을 돌봐 줘!`); return; } beep([520, 700]); hatch(b.dataset.w); });
+}
+// 알 깨우기: 이름을 듣고 글자를 차례로 고른다
+function hatch(q) {
+  const k = nF() ? Math.random() * EC.length | 0 : 1, need = [...q], paid = !free(); let i = 0, bad = 0;
   const extra = otherSyl(need[0], nF() < 2 ? 1 : 2, false).filter(s => !need.includes(s)), tl = shuf([...need, ...extra]);
-  open('egg', `<h2 id="msg">누구일까? 불러 줘!</h2><div class="ask"><div class="egg">${svg(eggArt(k))}</div>${HEAR}</div><div class="slots">${need.map(s => `<div class="slot">${S.read === 'off' ? '?' : s}</div>`).join('')}</div><div class="tiles">${tl.map(s => `<button data-s="${s}">${s}</button>`).join('')}</div>`);
+  open('egg', `<h2 id="msg">누구일까? 불러 줘!</h2><div class="ask"><div class="egg">${svg(eggArt(k))}</div>${paid ? `<div class="who">${art(q)}</div>` : ''}${HEAR}</div><div class="slots">${need.map(s => `<div class="slot">${S.read === 'off' ? '?' : s}</div>`).join('')}</div><div class="tiles">${tl.map(s => `<button data-s="${s}">${s}</button>`).join('')}</div>`);
   say(`${q}!`); $('hear').onclick = () => say(q);
   const eg = $('sheet').querySelector('.egg'), sl = $('sheet').querySelectorAll('.slot'), bt = [...$('sheet').querySelectorAll('[data-s]')];
   bt.forEach(b => b.onclick = () => {
@@ -131,7 +139,7 @@ function hatch() {
     if (b.dataset.s !== need[i]) { bad++; beep([260, 200], 'square', .09, .05); say(`${b.dataset.s}? ${need[i]}!`); if (bad > 1) bt.find(z => z.dataset.s === need[i] && !z.classList.contains('off')).classList.add('glow'); return; }
     bt.forEach(z => z.classList.remove('glow')); b.classList.add('off'); sl[i].textContent = need[i]; sl[i].classList.add('ok'); i++; beep([440 + i * 90, 560 + i * 90]); say(b.dataset.s); eg.classList.remove('sh'); void eg.offsetWidth; eg.classList.add('sh');
     if (i < need.length) return;
-    if (S.free) S.free--; else S.stars -= 8; const lucky = nF() > 2 && Math.random() < .17;
+    if (paid) S.stars -= COST; else S.free = 0; const lucky = nF() > 2 && Math.random() < .17;
     setTimeout(() => { shut(); join(q, G.cam + vw / 2, lucky); }, 900);
   });
 }
@@ -197,7 +205,7 @@ function tap(X, Y) {
   if (G.edit) return; if (G.sheet) { shut(); return; }
   if (G.bal) { const o = G.bal.b.find(z => Math.hypot(z.x - X, z.y - Y) < 58); if (o) { popBal(o); return; } }
   if (G.shoot && Math.hypot(G.shoot.x - X, G.shoot.y - Y) < 90) { burst(X + G.cam, Y, PARTY, 30); star(5, X + G.cam, Y); beep(GOOD); say('별똥별을 잡았다!'); G.shoot = null; save(); return; }
-  const wx = X + G.cam; if (!nF() && Math.hypot(wx - Ww / 2, Y - (gT + gB) / 2) < 110) { hatch(); return; }
+  const wx = X + G.cam; if (!nF() && Math.hypot(wx - Ww / 2, Y - (gT + gB) / 2) < 110) { egg(); return; }
   const c = hitAni(wx, Y);
   if (c.length) {
     if (G.find) { const f = c.find(a => a.w === G.find.w); if (f) { const q = f.w; S.cnt[q] = (S.cnt[q] || 0) + 1; G.find = null; $('board').hidden = true; f.hop = 1; heart(f.x, f.y - sizeOf(f), 8); burst(f.x, f.y - 50, PARTY, 28); star(5, f.x, f.y - 60); tag(q, f.x, f.y - sizeOf(f) - 30, 50); beep(GOOD); say(`찾았다! ${q}! ${cry(q)}`); save(); return; }
@@ -227,7 +235,7 @@ function step(d) {
   if (!G.sheet) {
     G.wt -= d; const wn = G.A.filter(a => a.want); if (G.wt < 0) { G.wt = wn.length ? 7 : 2.500; if (wn.length < Math.min(3, G.A.length) && !G.bal) { const c = G.A.filter(a => !a.want && !a.zz && !a.on); if (c.length) { const near = c.filter(a => a.x > G.cam + 40 && a.x < G.cam + vw - 40), a = any(near.length ? near : c); wish(a); a.hop = .5; beep([880], 'sine', .05, .06); } } }
     if (G.boat.length && !G.bt && G.time > 2.500) { G.bt = { x: Ww + 260, w: G.boat.shift(), a: 0 }; }
-    if (nF() > 1 && !G.boat.length && !G.bt) { G.evt -= d; if (G.evt < 0 && !G.bal && !G.find) { G.evt = 38; G.evn++; if (G.evn % 2 || nF() < 3) startBal(); else startFind(); } }
+    if (nF() && !G.boat.length && !G.bt) { G.evt -= d; if (G.evt < 0 && !G.bal && !G.find) { G.evt = 38; G.evn++; if (G.evn % 2 || nF() < 3) startBal(); else startFind(); } }
     if (night > .9 && !G.shoot && Math.random() < d * .06) G.shoot = { x: vw * .1, y: vh * .1 };
   }
   if (G.gift && G.time > 1) { tag(`별 ${G.gift}개!`, G.cam + vw / 2, vh * .45, 52, 3); say(`다른 놀이에서 별을 ${G.gift}개 모아 왔어!`); G.gift = 0; hud(); }
@@ -306,7 +314,7 @@ function draw() {
 }
 
 // ---------- 시작
-$('bEgg').onclick = hatch; $('bShop').onclick = shop; $('bBook').onclick = book;
+$('bEgg').onclick = egg; $('bShop').onclick = shop; $('bBook').onclick = book;
 $('mute').onclick = () => { S.mute = S.mute ? 0 : 1; try { speechSynthesis.cancel(); } catch (e) {} save(); hud(); };
 $('unit').innerHTML = UNITS; $('unit').onchange = e => { S.unit = +e.target.value; G.A.forEach(a => a.want = ''); save(); }; $('read').onchange = e => { S.read = e.target.value; save(); };
 $('adult').onclick = () => { $('unit').value = String(S.unit); $('read').value = S.read; $('reset').textContent = '처음부터 다시'; const k = Object.entries(S.cnt).sort((a, b) => b[1] - a[1]); $('sum').textContent = `스스로 읽은 낱말 ${k.length}개`; $('log').replaceChildren(...k.map(([s, n]) => { const b = document.createElement('b'); b.textContent = `${s} ${n}번`; return b; })); $('dlg').showModal(); };
