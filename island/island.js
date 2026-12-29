@@ -315,6 +315,7 @@ $('reset').onclick = e => { if (e.target.textContent !== '정말 지울까요?')
 document.fonts?.load('40px Jua', '가나').catch(() => {});
 visitors(); size(); for (const q in S.fr) if (IM[q]) put(q); G.cam = (Ww - vw) / 2; clampCam(); hud();
 let lt = 0; const loop = t => { const d = Math.min(.05, (t - lt) / 1000 || 0); lt = t; if (!document.hidden && !$('dlg').open) step(d); draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
 Object.assign(G, { startBal, startFind, hitAni, step });
 }

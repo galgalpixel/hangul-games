@@ -276,6 +276,7 @@ document.fonts?.load('40px Jua','가ㄱㅏ').catch(()=>{});
 hud();let lt=0;
 const loop=n=>{const d=Math.min(.05,(n-lt)/1000||0);lt=n;if(!document.hidden&&!$('dlg').open)step(d);draw();requestAnimationFrame(loop)};requestAnimationFrame(loop);
 
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }
 </script></body></html>

@@ -13,8 +13,8 @@
 html,body{height:100%}
 body{margin:0;background:#17497a;color:var(--ink);font:18px/1.4 Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);user-select:none;-webkit-user-select:none}
 header{display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--paper)}
-h1{font-size:28px;line-height:1.05;font-weight:400;margin:0 auto 0 0}
-button{font:inherit;border:0;border-radius:99px;min-height:44px;padding:0 18px;background:var(--paper);color:var(--ink);cursor:pointer}
+h1{font-size:25px;line-height:1.05;font-weight:400;margin:0 auto 0 0}
+button{font:inherit;border:0;border-radius:99px;min-height:44px;padding:0 15px;background:var(--paper);color:var(--ink);cursor:pointer}
 main{display:grid;grid-template-rows:repeat(4,minmax(138px,1fr));overflow:auto}
 main a{position:relative;overflow:hidden;color:inherit;text-decoration:none;display:block}
 main a:active{filter:brightness(.94)}
@@ -28,11 +28,11 @@ main img{position:absolute;z-index:1}
 .is img{height:92%;right:3%;bottom:3%}
 .dn img{height:80%;right:5%;bottom:9%}
 dialog{border:0;border-radius:24px;background:var(--paper);color:var(--ink);width:min(440px,calc(100% - 24px));padding:20px;font-size:17px;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;margin:0 0 10px}dialog p{margin:0 0 14px}dialog button{background:#e2ecf5}dialog .pri{background:#17497a;color:#fff}
+dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;margin:0 0 10px}dialog p{margin:0 0 14px}dialog button{background:#e2ecf5}dialog .red{background:#c93522;color:#fff}dialog .pri{background:#17497a;color:#fff}
 @media (min-aspect-ratio:1/1){main{grid-template:minmax(0,1fr)/repeat(4,minmax(0,1fr))}main b{top:9%;transform:none;font-size:clamp(26px,4vw,46px)}
 .egg .m{height:auto;width:64%;right:4%}.egg .e{display:block;height:auto;width:42%;right:56%}.rk img{height:auto;width:46%;right:26%;top:auto;bottom:10%}.is img{height:auto;width:92%;right:3%;bottom:4%}.dn img{height:auto;width:84%;right:7%;bottom:9%}}
 </style></head><body>
-<header><h1>한글 놀이터</h1><button id="chk">소리 확인</button></header>
+<header><h1>한글 놀이터</h1><button id="chk">소리 확인</button><button id="adult">어른</button></header>
 <main>
 <a class="is" href="island/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#58c0ea" d="M0 0h400v400H0z"/><path d="M0 306h400v94H0z" fill="#2f9fd3"/><path d="M60 420q10-86 190-84 190 0 190 84z" fill="#f6dfa4"/><path d="M96 420q20-68 160-66 170 0 180 66z" fill="#8fce7a"/></svg><img src="art/island.svg" alt=""><b>동물<br>섬<small>읽고 돌보기</small></b></a>
 <a class="egg" href="egg/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffd44a" d="M0 0h400v400H0z"/><path d="M0 330q110-50 220-14t180-12v96H0z" fill="#8fce7a"/><path d="M0 368q120-34 230-10t170-10v52H0z" fill="#46a354"/></svg><img class="e" src="art/egg.svg" alt=""><img class="m" src="art/momo.svg" alt=""><b>글자<br>먹는 알<small>합쳐서 키우기</small></b></a>
@@ -40,6 +40,7 @@ dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;mar
 <a class="dn" href="dino/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ff9e5a" d="M0 0h400v400H0z"/><path d="M0 316q90-60 200-20t200-10v114H0z" fill="#f2bf72"/><path d="M0 372h400v28H0z" fill="#c9803f"/><path d="M0 360h400v16H0z" fill="#ffe09a"/></svg><img src="art/dino.svg" alt=""><b>박치기<br>공룡<small>읽고 들이받기</small></b></a>
 </main>
 <dialog id="dlg"><h2>소리 확인</h2><p id="msg"></p><button class="pri" id="again">다시 듣기</button> <button id="close">닫기</button></dialog>
+<dialog id="adl"><h2>모두 처음부터 다시</h2><p>네 게임의 기록을 이 기기에서 모두 지워요. 동물 섬의 친구와 꾸민 물건, 별, 키우던 친구, 만든 낱말, ‘어른’ 메뉴 설정까지 처음 상태로 돌아가요. 지운 기록은 되살릴 수 없어요.</p><p>한 게임만 지우려면 그 게임 안의 ‘어른’ 버튼에서 할 수 있어요.</p><p id="done" role="status" hidden>모두 지웠어요. 이제 처음부터 시작해요.</p><button id="wipe" class="red">모두 지우기</button> <button id="adc">닫기</button></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),sy=window.speechSynthesis;
@@ -49,6 +50,10 @@ const test=()=>{const v=voice();
  if(sy){sy.cancel();const u=new SpeechSynthesisUtterance('가, 나, 다. 나비!');u.lang='ko-KR';if(v)u.voice=v;u.rate=.85;sy.speak(u)}};
 try{sy?.getVoices()}catch(e){}
 $('chk').onclick=()=>{$('dlg').showModal();test()};$('again').onclick=test;$('close').onclick=()=>$('dlg').close();
+// 네 게임의 저장 기록을 한꺼번에 지운다. 두 번 눌러야 지워진다
+const ask=b=>{$('wipe').textContent=b?'정말 모두 지울까요?':'모두 지우기'};let sure=false;
+$('adult').onclick=()=>{sure=false;ask(0);$('wipe').hidden=false;$('done').hidden=true;$('adl').showModal()};$('adc').onclick=()=>$('adl').close();
+$('wipe').onclick=()=>{if(!sure){sure=true;ask(1);return}try{for(const k of['hangulisland','hangulpet','hangulrocket','hanguldino'])localStorage.removeItem(k)}catch(e){}$('wipe').hidden=true;$('done').hidden=false};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>

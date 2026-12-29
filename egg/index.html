@@ -227,6 +227,7 @@ $('hint').onchange=e=>{S.hint=e.target.value;save();if(cur&&!busy&&$('tray'))mak
 $('reset').onclick=e=>{if(e.target.textContent!=='정말 지울까요?'){e.target.textContent='정말 지울까요?';return}S=blank();save();$('dlg').close();busy=false;cur=null;last='';draw();start()};
 draw();start();
 
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }
 </script></body></html>
