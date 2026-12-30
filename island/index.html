@@ -40,10 +40,6 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--c);outline-offset:2
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:460px}
 .pick button{background:var(--paper);color:var(--ink);border-radius:22px;padding:10px 4px;box-shadow:0 6px 0 #b9c6d2;font-size:22px;line-height:1.1}
 .pick svg{width:min(92px,88%);height:auto;aspect-ratio:1;display:block;margin:auto}
-.gate{display:grid;justify-items:center;align-content:center;gap:10px;min-height:128px;font-size:20px;text-align:center}
-.mic{position:relative;isolation:isolate;width:92px;height:92px;border-radius:50%;background:var(--c);box-shadow:0 6px 0 #a02a19;display:grid;place-items:center;padding:0}.mic svg{width:50px;height:50px;filter:none;position:relative}
-.mic::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--sun);opacity:.55;z-index:-1;transform:scale(var(--l,1))}.mic.on{background:#2f9e6a;box-shadow:0 6px 0 #1e6b47}
-.skip{background:#ffffff26;color:#fff;border-radius:99px;min-height:44px;padding:0 20px;font-size:17px}.pick.pop button{animation:pp .35s backwards}.pick.pop button:nth-child(2){animation-delay:.1s}.pick.pop button:nth-child(3){animation-delay:.2s}@keyframes pp{from{transform:scale(0) rotate(-14deg)}}
 .pick .glow,.tiles .glow{animation:gl .6s infinite alternate}@keyframes gl{to{box-shadow:0 0 0 9px var(--sun)}}
 .pick .bad{opacity:.35}
 svg{filter:drop-shadow(0 0 1px #5d6f82)}#top svg,#bar svg,.hear svg{filter:none}
@@ -81,7 +77,6 @@ dialog label{display:grid;gap:4px;margin:10px 0}select{font-family:inherit;font-
 <dialog id="dlg"><h2>어른을 위한 안내</h2>
 <p>동물이 원하는 것을 <strong>글자로만</strong> 알려 줘요. 아이가 글자를 읽고 맞는 그림을 고르면 동물이 자라요. 다른 게임에서 만든 동물은 섬에 저절로 놀러 와요. 오래 쉬어도 동물이 아프거나 떠나지 않아요.</p>
 <label>낱말 단계<select id="unit"></select></label>
-<label>먹이 줄 때 소리 내어 읽기<select id="speak"><option value="1">켜기 (말하면 그림이 나와요)</option><option value="0">끄기 (바로 그림 고르기)</option></select><span>말소리가 났는지만 들어요. 맞게 읽었는지는 옆에서 들어 주세요. 목소리는 녹음하지도, 밖으로 보내지도 않아요.</span></label>
 <label>글자 읽어 주기<select id="read"><option value="auto">자동 (두 번 맞힌 낱말부터 안 읽어 줌)</option><option value="on">항상 읽어 주기</option><option value="off">스피커를 누를 때만</option></select></label>
 <div id="famBox"><p><strong>우리 가족</strong></p><div id="famList"></div><button type="button" id="famAdd">가족 추가</button></div>
 <p><strong id="sum"></strong></p><div id="log"></div>

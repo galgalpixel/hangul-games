@@ -57,7 +57,7 @@ EC.forEach((_, i) => IM['egg' + i] = img(eggArt(i)));
 for (const k in IM) { const i = IM[k]; i.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = (SIZE[k] || 1) > 1.25 || DECO[k] ? 560 : 320; c.getContext('2d').drawImage(i, 0, 0, n, n); IM[k] = c; }; }
 
 // ---------- 저장
-const blank = () => ({ stars: 0, free: 1, fr: {}, deco: [], cnt: {}, fam: {}, speak: 1, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
+const blank = () => ({ stars: 0, free: 1, fr: {}, deco: [], cnt: {}, fam: {}, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
 let S = blank();
 try { S = { ...S, ...JSON.parse(localStorage.getItem('hangulisland') || '{}') }; } catch (e) {}
 const save = () => { S.at = Date.now(); try { localStorage.setItem('hangulisland', JSON.stringify(S)); } catch (e) {} };
@@ -99,64 +99,23 @@ const PARTY = ['#e5432d', '#ffd44a', '#1577c9', '#ff7fae', '#fff'];
 
 // ---------- 아래에서 올라오는 창
 function open(kind, html) { G.sheet = kind; $('sheet').innerHTML = html + '<button class="x" aria-label="닫기">✕</button>'; $('sheet').hidden = false; $('bar').hidden = true; $('board').hidden = true; $('sheet').scrollTop = 0; $('sheet').querySelector('.x').onclick = shut; }
-function shut() { micOff(); G.sheet = ''; G.edit = false; $('sheet').hidden = true; $('bar').hidden = false; if (G.find || G.bal) $('board').hidden = false; hud(); }
+function shut() { G.sheet = ''; G.edit = false; $('sheet').hidden = true; $('bar').hidden = false; if (G.find || G.bal) $('board').hidden = false; hud(); }
 const wishPool = () => { const p = S.unit ? IT.filter(a => a[2] === S.unit) : IT.slice(0, 4 + Math.floor(S.care / 3)); return p.length > 2 ? p : IT.filter(a => a[2] <= Math.max(1, S.unit)); };
 // 그림이 닮은 것끼리는 한 문제에 함께 내지 않는다. 글자를 제대로 읽고도 틀릴 수 있어서다
 const LOOK = [['사과', '토마토', '자두', '감', '귤', '복숭아', '유자', '체리', '대추', '망고', '레몬', '파프리카'], ['물', '사이다', '주스', '우유', '요구르트', '코코아'], ['감자', '고구마', '빵', '호두', '도토리'], ['라면', '파스타', '밥', '카레'], ['오이', '콩', '고추', '파', '다시마'], ['치즈', '버터'], ['무', '배추', '파'], ['떡', '만두'], ['과자', '팝콘', '쿠키'], ['배', '감자', '레몬', '망고', '양파'], ['김치', '파스타', '고기'], ['호박', '감', '귤', '양파'], ['꼬치', '소시지']];
 const alike = (a, b) => LOOK.some(g => g.includes(a) && g.includes(b));
 function wish(a) { const p = wishPool().map(i => i[0]).filter(i => i !== G.lastW && !(i === '모자' && F(a.w).hat) && !(i === '구두' && F(a.w).shoe)); const lo = p.sort((i, j) => (S.cnt[i] || 0) - (S.cnt[j] || 0)).slice(0, 5); a.want = G.lastW = any(lo); }
 
-// ---------- 소리 내어 읽기: 말소리가 났는지만 크기로 알아본다. 소리는 녹음하거나 보내지 않고, 창이 닫히거나 그림이 나오면 마이크를 바로 끈다
-const MIC = { s: null, src: null, raf: 0, hush: 0, ok: false, n: 0 };
-const GATE = '<div class="gate"><button class="mic" aria-label="마이크 켜고 읽기"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="#fff"/><path d="M4.500 11a7.500 7.500 0 0 0 15 0M12 18.500V22M8 22h8" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg></button><span role="status">누르고 소리 내어 읽어 봐!</span><button class="skip" hidden>그냥 고르기</button></div>';
-function micOff() { MIC.n++; cancelAnimationFrame(MIC.raf); clearTimeout(MIC.late); try { MIC.src?.disconnect(); } catch (e) {} MIC.s?.getTracks().forEach(t => t.stop()); MIC.s = MIC.src = null; }
-function gate(done) {
-  const box = $('sheet').querySelector('.gate'), b = box.querySelector('.mic'), msg = box.querySelector('span'), skip = box.querySelector('.skip'); let over = false;
-  const end = ok => { if (over) return; over = true; micOff(); done(ok); };
-  skip.onclick = () => end(false); MIC.late = setTimeout(() => skip.hidden = false, 6000);
-  const listen = async () => {
-    if (MIC.s || over) return; const id = MIC.n; msg.textContent = '잠깐만!';
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) throw { name: 'none' };
-      const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      if (id !== MIC.n || over) { s.getTracks().forEach(t => t.stop()); return; }
-      MIC.s = s; MIC.ok = true; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
-      if (id !== MIC.n) return; const an = ac.createAnalyser(), buf = new Float32Array(an.fftSize = 1024); MIC.src = ac.createMediaStreamSource(s); MIC.src.connect(an);
-      b.classList.add('on'); msg.textContent = '듣고 있어! 크게 읽어 봐!';
-      let floor = .008, voice = 0, quiet = 0, t0 = performance.now(), last = t0;
-      const tick = () => {
-        if (id !== MIC.n) return; const now = performance.now(), d = Math.min(100, now - last); last = now; an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) e += v * v; e = Math.sqrt(e / buf.length);
-        const wait = now < MIC.hush || now - t0 < 350, loud = !wait && e > Math.max(.018, floor * 3);   // 게임이 말하는 동안에는 듣지 않는다
-        if (!loud && now >= MIC.hush) floor += (e - floor) * (e < floor ? .3 : .03); if (floor > .05) floor = .05;
-        b.style.setProperty('--l', wait ? 1 : 1 + Math.min(.6, e * 6));
-        if (loud) { voice += d; quiet = 0; } else { quiet += d; if (quiet > 700) voice = 0; }
-        if (voice > 160 && (quiet > 260 || voice > 1300)) { end(true); return; }
-        MIC.raf = requestAnimationFrame(tick);
-      }; tick();
-    } catch (e) {
-      if (id !== MIC.n || over) return;
-      if (e && e.name === 'NotAllowedError') { S.speak = 0; save(); tag('그림을 바로 고르자!', G.cam + vw / 2, vh * .4, 34, 3); }   // 마이크를 허락하지 않으면 다음부터 묻지 않는다
-      else MIC.bad = true;   // 마이크가 없는 기기
-      end(false);
-    }
-  };
-  b.onclick = listen; if (MIC.ok) listen();
-}
-document.addEventListener('visibilitychange', () => { if (document.hidden && MIC.s) { shut(); } });
-
 // 돌보기: 글자를 읽고 그림을 고른다
 function care(a) {
-  const talkOn = S.speak && !MIC.bad;
   const q = a.want, two = []; for (const i of shuf(IT.slice(0, Math.max(10, wishPool().length)).map(i => i[0]))) if (two.length < 2 && i !== q && ![q, ...two].some(z => alike(z, i))) two.push(i); let bad = 0;
-  open('care', `<div class="ask care${q.length > 2 ? ' lg' : ''}${q.length > 3 ? ' xl' : ''}">${art(a.w)}<div class="bub">${q}<small>${q === '비누' ? '씻고 싶어!' : q === '공' ? '놀고 싶어!' : '주세요!'}</small></div>${HEAR}</div>${talkOn ? GATE : ''}<div class="pick"${talkOn ? ' hidden' : ''}>${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
-  let spoke = 0; const box = $('sheet'), hearIt = () => { MIC.hush = performance.now() + 700 + q.length * 260; say(q); };
-  box.querySelector('.hear').onclick = hearIt;
-  if (talkOn) { if (S.read === 'on') hearIt(); gate(ok => { spoke = ok ? 1 : 0; box.querySelector('.gate').remove(); const p = box.querySelector('.pick'); p.hidden = false; p.classList.add('pop'); if (ok) { beep([660, 880, 1100]); setTimeout(() => { if (G.sheet === 'care') say(`${q}!`); }, 250); } }); } else say(aloud(q) ? `${q}!` : '읽고 골라 줘!');
+  open('care', `<div class="ask care${q.length > 2 ? ' lg' : ''}${q.length > 3 ? ' xl' : ''}">${art(a.w)}<div class="bub">${q}<small>${q === '비누' ? '씻고 싶어!' : q === '공' ? '놀고 싶어!' : '주세요!'}</small></div>${HEAR}</div><div class="pick">${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
+  say(aloud(q) ? `${q}!` : '읽고 골라 줘!'); $('sheet').querySelector('.hear').onclick = () => say(q);
   $('sheet').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
     if (b.dataset.i !== q) { bad++; b.classList.add('bad'); beep([260, 200], 'square', .09, .05); say(`그건 ${b.dataset.i}! ${q}!`); $('sheet').querySelector(`[data-i="${q}"]`).classList.add('glow'); return; }
     shut(); a.want = ''; const was = stageOf(a.w), kind = IT.find(i => i[0] === q)[1]; F(a.w).c++; S.care++; if (!bad) S.cnt[q] = (S.cnt[q] || 0) + 1; if (kind === 'hat') F(a.w).hat = 1; if (kind === 'shoe') F(a.w).shoe = 1; save();
     focus(a); say(q + '!'); beep([660, 880]); G.fly.push({ k: q, x: G.cam + vw / 2, y: vh, to: a, a: 0, done: () => {
-      a.hop = 1; const s = sizeOf(a); heart(a.x, a.y - s); star((bad ? 2 : 3) + spoke, a.x, a.y - s);
+      a.hop = 1; const s = sizeOf(a); heart(a.x, a.y - s); star(bad ? 2 : 3, a.x, a.y - s);
       if (kind === 'wash') { a.wash = 3; burst(a.x, a.y - s / 2, ['#dff5ff', '#fff', '#a9def5'], 22); } if (kind === 'play') { a.ball = 6; }
       if (stageOf(a.w) > was) { beep([523, 659, 784, 1046, 1318]); burst(a.x, a.y - s / 2, PARTY, 34, 320); tag('쑥!', a.x, a.y - s - 30, 60); if (stageOf(a.w) === 2 && FULL[a.w]) setTimeout(() => tag(FULL[a.w], a.x, a.y - s - 30, 40, 4), 1300); setTimeout(() => say(stageOf(a.w) === 2 ? `${iga(a.w)} 다 컸다!${FULL[a.w] ? ` 내 진짜 이름은 ${FULL[a.w]}!` : ''}` : `${iga(a.w)} 쑥 자랐어!`), 700); } else { beep(GOOD); setTimeout(() => say(kind === 'eat' ? LOOK[1].includes(q) ? '꿀꺽꿀꺽! 고마워!' : '냠냠! 고마워!' : kind === 'wash' ? '뽀글뽀글!' : '고마워!'), 600); }
     } });
@@ -365,8 +324,8 @@ function draw() {
 // ---------- 시작
 $('bEgg').onclick = egg; $('bShop').onclick = shop; $('bBook').onclick = book;
 $('mute').onclick = () => { S.mute = S.mute ? 0 : 1; try { speechSynthesis.cancel(); } catch (e) {} save(); hud(); };
-$('unit').innerHTML = UNITS; $('unit').onchange = e => { S.unit = +e.target.value; G.A.forEach(a => a.want = ''); save(); }; $('speak').onchange = e => { S.speak = +e.target.value; save(); }; $('read').onchange = e => { S.read = e.target.value; save(); };
-$('adult').onclick = () => { $('unit').value = String(S.unit); $('read').value = S.read; $('speak').value = String(S.speak); $('reset').textContent = '처음부터 다시'; const k = Object.entries(S.cnt).sort((a, b) => b[1] - a[1]); $('sum').textContent = `스스로 읽은 낱말 ${k.length}개`; $('log').replaceChildren(...k.map(([s, n]) => { const b = document.createElement('b'); b.textContent = `${s} ${n}번`; return b; })); famList(); $('dlg').showModal(); };
+$('unit').innerHTML = UNITS; $('unit').onchange = e => { S.unit = +e.target.value; G.A.forEach(a => a.want = ''); save(); }; $('read').onchange = e => { S.read = e.target.value; save(); };
+$('adult').onclick = () => { $('unit').value = String(S.unit); $('read').value = S.read; $('reset').textContent = '처음부터 다시'; const k = Object.entries(S.cnt).sort((a, b) => b[1] - a[1]); $('sum').textContent = `스스로 읽은 낱말 ${k.length}개`; $('log').replaceChildren(...k.map(([s, n]) => { const b = document.createElement('b'); b.textContent = `${s} ${n}번`; return b; })); famList(); $('dlg').showModal(); };
 $('close').onclick = () => $('dlg').close();
 $('reset').onclick = e => { if (e.target.textContent !== '정말 지울까요?') { e.target.textContent = '정말 지울까요?'; return; } const seen = S.seen; S = blank(); S.seen = seen; save(); location.reload(); };
 // ---------- 가족 추가 창
