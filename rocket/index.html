@@ -38,7 +38,8 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 .now.full{font-size:70px;line-height:1;place-items:center;padding:0}
 #card>svg,#got svg{filter:drop-shadow(0 0 1px #5d6f82)}
 .now .f{border-color:#0000;color:#8a4fc0}.now.fin{grid-template-rows:1.7fr 1fr}.top{display:grid;gap:3px}.side{grid-template-columns:1.2fr 1fr}.top.down{grid-template-rows:1.1fr 1fr}.now.fin span,.now.fin .top span{font-size:21px;border-radius:7px}
-#card.long{gap:5px}#card.long>svg{width:42px;height:42px}#card.long .syl{width:40px;height:40px;font-size:29px;border-radius:11px}#card.long .now{width:78px;height:86px}#card.long .now.full{font-size:62px}#card.long #hear{width:44px;height:44px;padding:9px}
+#card.long{gap:5px}#card.five>svg{width:34px!important;height:34px!important}#card.long.five .syl{width:33px;height:36px;font-size:25px}#card.long.five .now{width:72px}#card.long.five .syl.cur{width:58px;height:58px;font-size:43px}#card.five #hear{width:40px!important;height:44px}
+#card.long>svg{width:42px;height:42px}#card.long .syl{width:40px;height:40px;font-size:29px;border-radius:11px}#card.long .now{width:78px;height:86px}#card.long .now.full{font-size:62px}#card.long #hear{width:44px;height:44px;padding:9px}
 #hear{width:48px;height:48px;border-radius:50%;background:var(--ink);padding:11px}
 #hear svg{display:block;width:26px;height:26px}
 .cover{position:fixed;inset:auto 0 7%;margin:auto;width:min(420px,calc(100% - 32px));display:grid;gap:12px;justify-items:center;text-align:center}
@@ -113,7 +114,7 @@ const ghost=()=>S.mute||S.hint==='on'||G.bad>0||S.hint==='auto'&&(S.syl[G.tar]||
 function card(){
  const[c,v,f]=cut(G.tar),g=ghost(),down='ㅗㅜㅛㅠㅡㅟㅙㅝㅘ'.includes(v),word=G.boss?G.tar:G.word,si=G.boss?0:G.si,done=G.c&&G.v&&(!f||G.f);
  const slot=(k,j)=>`<span class="${G[k]&&k}">${G[k]||(g?j:'')}</span>`,top=slot('c',c)+slot('v',v),lay=down?'down':'side';
- $('card').hidden=false;$('card').className=word.length>3?'long':'';
+ $('card').hidden=false;$('card').className=word.length>3?word.length>4?'long five':'long':'';
  $('card').innerHTML=(G.boss?'':pic(word))+[...word].map((s,i)=>i<si?`<div class="syl ok">${s}</div>`:i>si?`<div class="syl">${g?s:''}</div>`:done?`<div class="now full">${s}</div>`:f?`<div class="now fin"><div class="top ${lay}">${top}</div>${slot('f',f)}</div>`:`<div class="now ${lay}">${top}</div>`).join('')+
  '<button id="hear" aria-label="다시 듣기"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg></button>';
  $('hear').onclick=()=>say(G.tar)}

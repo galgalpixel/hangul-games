@@ -34,7 +34,8 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 @media(max-height:480px){#hud{inset:8px 0 auto;width:calc(100% - 24px);display:flex;align-items:flex-start}#top{flex:1}#way{max-width:120px}#card{order:-1;zoom:.6;margin-right:6px}h1{top:12%!important;font-size:52px!important}h1 br{display:none}}
 .syl.cur{width:78px;height:78px;font-size:60px;color:#8796a6;box-shadow:0 0 0 4px var(--sun)}.syl.cur.ok{color:var(--ink)}
 #card>svg,#got svg{filter:drop-shadow(0 0 1px #5d6f82)}
-#card.long{gap:5px}#card.long>svg{width:46px;height:46px}#card.long .syl{width:40px;height:40px;font-size:29px;border-radius:11px}#card.long .syl.cur{width:66px;height:66px;font-size:50px}#card.long #hear{width:44px;height:44px;padding:9px}
+#card.long{gap:5px}#card.five>svg{width:34px!important;height:34px!important}#card.long.five .syl{width:33px;height:36px;font-size:25px}#card.long.five .now{width:72px}#card.long.five .syl.cur{width:58px;height:58px;font-size:43px}#card.five #hear{width:40px!important;height:44px}
+#card.long>svg{width:46px;height:46px}#card.long .syl{width:40px;height:40px;font-size:29px;border-radius:11px}#card.long .syl.cur{width:66px;height:66px;font-size:50px}#card.long #hear{width:44px;height:44px;padding:9px}
 #hear{width:48px;height:48px;border-radius:50%;background:var(--ink);padding:11px}
 #hear svg{display:block;width:26px;height:26px}
 .cover{position:fixed;inset:auto 0 7%;margin:auto;width:min(420px,calc(100% - 32px));display:grid;gap:12px;justify-items:center;text-align:center}
@@ -111,7 +112,7 @@ const X=a=>a-G.D+G.ox,right=()=>G.D+vw-G.ox;
 const ghost=()=>S.mute||S.hint==='on'||G.bad>0||S.hint==='auto'&&(S.syl[G.tar]||0)<2;
 function card(done){
  const g=ghost(),word=G.rock?G.tar:G.word,si=G.rock?0:G.si;
- $('card').hidden=false;$('card').className=word.length>3?'long':'';
+ $('card').hidden=false;$('card').className=word.length>3?word.length>4?'long five':'long':'';
  $('card').innerHTML=(G.rock?'':pic(word))+[...word].map((s,i)=>`<div class="syl ${i<si||done&&i===si?'ok':''} ${i===si?'cur':''}">${i<si||done&&i===si||g?s:i===si?'?':''}</div>`).join('')+
  '<button id="hear" aria-label="다시 듣기"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg></button>';
  $('hear').onclick=()=>say(G.tar)}

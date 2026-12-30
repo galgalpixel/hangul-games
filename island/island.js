@@ -11,18 +11,18 @@ const MORE = {
 };
 const IT = [...W.filter(a => ['eat', 'wash', 'hat', 'shoe'].includes(a[1]) && a[0] !== '새우').map(a => [a[0], a[1], a[3], a[2]]),
   ['공', 'play', 5, MORE.공]].sort((a, b) => a[2] - b[2]);
-// 섬에 사는 친구 100마리(쉬운 이름부터)
+// 섬에 사는 친구 110마리(쉬운 이름부터)
 const FR = W.filter(a => (a[1] === 'pal' && !['기차', '버스', '무지개'].includes(a[0])) || ['나비', '새우'].includes(a[0]));
 const art = w => svg((IT.find(a => a[0] === w) || [])[3] || ART[w]);
 const cry = w => FULL[w] && F(w) && stageOf(w) === 2 ? `나는 ${FULL[w]}!` : cry0(w);
 const cry0 = w => (W.find(a => a[0] === w) || [])[4] || (w === '나비' ? '팔랑팔랑!' : w === '새우' ? '톡톡!' : '');
 // 얼굴만 그려진 동물은 몸을 붙인다
-const BODY = { 소: '#fff6e6', 사자: '#f7bd55', 하마: '#a99ac4', 너구리: '#a4a6b3', 여우: '#ee7a30', 쥐: '#a9b0c0', 토끼: '#ffffff', 돼지: '#ffb0c2', 코끼리: '#9db0cc', 두꺼비: '#9aa055', 곰: '#a86d45', 말: '#c47a48', 양: '#ffffff', 사슴: '#cf8f52', 기린: '#ffd36a', 강아지: '#f3d3a0', 고양이: '#f7b562', 호랑이: '#f79a36', 비버: '#9a6238', 치타: '#ffc95a', 라마: '#f7e6c8', 카피바라: '#b98a5c', 노루: '#c98350', 고라니: '#dba468', 오소리: '#6a6a78', 개구리: '#7ed957', 하이에나: '#c4a97f', 퓨마: '#d99a66', 재규어: '#f7a93a', 야크: '#5a3d2e', 원숭이: '#8a5a38', 판다: '#ffffff', 고릴라: '#45434f', 코알라: '#a9b5c7', 캥거루: '#d2925c', 다람쥐: '#cf8347', 염소: '#fbf8f2' };
+const BODY = { 소: '#fff6e6', 사자: '#f7bd55', 하마: '#a99ac4', 너구리: '#a4a6b3', 여우: '#ee7a30', 쥐: '#a9b0c0', 토끼: '#ffffff', 돼지: '#ffb0c2', 코끼리: '#9db0cc', 두꺼비: '#9aa055', 곰: '#a86d45', 말: '#c47a48', 양: '#ffffff', 사슴: '#cf8f52', 기린: '#ffd36a', 강아지: '#f3d3a0', 고양이: '#f7b562', 호랑이: '#f79a36', 비버: '#9a6238', 치타: '#ffc95a', 라마: '#f7e6c8', 카피바라: '#b98a5c', 노루: '#c98350', 고라니: '#dba468', 오소리: '#6a6a78', 개구리: '#7ed957', 하이에나: '#c4a97f', 퓨마: '#d99a66', 재규어: '#f7a93a', 야크: '#5a3d2e', 원숭이: '#8a5a38', 판다: '#ffffff', 고릴라: '#45434f', 코알라: '#a9b5c7', 캥거루: '#d2925c', 다람쥐: '#cf8347', 염소: '#fbf8f2', 페커리: '#7a6d63', 바비루사: '#b09a8b', 쿼카: '#b98455', 알파카: '#dba06c', 나무늘보: '#9c8465' };
 // 다 자란 공룡은 진짜 이름을 알려 준다
 const FULL = { 티라노: '티라노사우루스', 스피노: '스피노사우루스', 브라키오: '브라키오사우루스', 스테고: '스테고사우루스', 트리케라: '트리케라톱스', 테리지노: '테리지노사우루스' };
 const SEA = ['고니', '가자미', '고래', '상어', '문어', '해마', '새우', '가오리', '해파리', '연어', '복어', '참치', '오징어', '고등어', '돌고래'], FLY = ['제비', '박쥐', '독수리', '나비', '모기', '파리', '벌', '잠자리'], SHORE = ['소라', '게', '조개', '거북이', '악어', '펭귄', '바다사자', '물개', '불가사리'];
-const LEFT = ['가자미', '이구아나', '바구미', '자라', '티라노', '스피노', '브라키오', '제비', '지네', '스테고', '트리케라', '테리지노', '키위', '따오기', '참새', '연어', '복어', '참치', '고등어', '돌고래', '바다사자', '고래', '상어', '해마', '새우', '개미', '메뚜기', '사마귀', '귀뚜라미', '벌', '뱀', '악어', '거북이', '달팽이', '모기'], RIGHT = ['고니', '두루미', '오리', '타조', '까치', '거위', '까마귀'];
-const SIZE = { 브라키오: 1.9, 티라노: 1.75, 스피노: 1.75, 테리지노: 1.6, 스테고: 1.6, 트리케라: 1.6, 야크: 1.2, 고릴라: 1.2, 라마: 1.15, 캥거루: 1.15, 두루미: 1.15, 독수리: 1.1, 소라: .75, 참새: .72, 제비: .8, 박쥐: .8, 키위: .8, 다람쥐: .8, 자라: .85, 고래: 1.7, 상어: 1.4, 코끼리: 1.3, 기린: 1.3, 하마: 1.2, 곰: 1.15, 말: 1.15, 사자: 1.15, 호랑이: 1.15, 악어: 1.3, 타조: 1.2, 쥐: .8, 조개: .7, 새우: .8, 해마: .9, 돌고래: 1.4, 가오리: 1.3, 참치: 1.35, 바다사자: 1.3, 물개: 1.1, 고등어: .95, 복어: .9, 불가사리: .75 };
+const LEFT = ['오카피', '고슴도치', '가자미', '이구아나', '바구미', '자라', '티라노', '스피노', '브라키오', '제비', '지네', '스테고', '트리케라', '테리지노', '키위', '따오기', '참새', '연어', '복어', '참치', '고등어', '돌고래', '바다사자', '고래', '상어', '해마', '새우', '개미', '메뚜기', '사마귀', '귀뚜라미', '벌', '뱀', '악어', '거북이', '달팽이', '모기'], RIGHT = ['고니', '두루미', '오리', '타조', '까치', '거위', '까마귀'];
+const SIZE = { 브라키오: 1.9, 티라노: 1.75, 스피노: 1.75, 테리지노: 1.6, 스테고: 1.6, 트리케라: 1.6, 야크: 1.2, 고릴라: 1.2, 라마: 1.15, 캥거루: 1.15, 두루미: 1.15, 독수리: 1.1, 소라: .75, 참새: .72, 제비: .8, 박쥐: .8, 키위: .8, 다람쥐: .8, 자라: .85, 고래: 1.7, 상어: 1.4, 코끼리: 1.3, 기린: 1.3, 하마: 1.2, 곰: 1.15, 말: 1.15, 사자: 1.15, 호랑이: 1.15, 악어: 1.75, 공작: 1.3, 오카피: 1.35, 미어캣: .95, 프레리도그: .85, 고슴도치: .8, 타조: 1.2, 쥐: .8, 조개: .7, 새우: .8, 해마: .9, 돌고래: 1.4, 가오리: 1.3, 참치: 1.35, 바다사자: 1.3, 물개: 1.1, 고등어: .95, 복어: .9, 불가사리: .75 };
 ['바구미', '지네', '개미', '모기', '파리', '벌', '나비', '거미', '매미', '메뚜기', '귀뚜라미', '무당벌레', '사마귀', '잠자리', '달팽이'].forEach(w => SIZE[w] = .72);
 
 // 꾸미기 물건 [값, 크기, 그림]
@@ -59,7 +59,7 @@ const save = () => { S.at = Date.now(); try { localStorage.setItem('hangulisland
 let ac; const beep = (fs, type = 'triangle', gap = .08, vol = .12) => { if (S.mute) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); fs.forEach((q, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * gap; o.type = type; o.frequency.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .17); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .18); }); } catch (e) {} };
 const GOOD = [523, 659, 784, 1046];
 const say = t => { if (!S.mute) VOICE.speak(t); };
-const HEAR = '<button class="hear" id="hear" aria-label="들어 보기"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg></button>';
+const HEAR = '<button class="hear" aria-label="들어 보기"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg></button>';
 const aloud = w => S.mute ? false : S.read === 'on' || S.read === 'auto' && (S.cnt[w] || 0) < 2;
 
 // ---------- 섬 모양
@@ -103,7 +103,7 @@ function wish(a) { const p = wishPool().map(i => i[0]).filter(i => i !== G.lastW
 function care(a) {
   const q = a.want, two = []; for (const i of shuf(IT.slice(0, Math.max(10, wishPool().length)).map(i => i[0]))) if (two.length < 2 && i !== q && ![q, ...two].some(z => alike(z, i))) two.push(i); let bad = 0;
   open('care', `<div class="ask care${q.length > 2 ? ' lg' : ''}${q.length > 3 ? ' xl' : ''}">${art(a.w)}<div class="bub">${q}<small>${q === '비누' ? '씻고 싶어!' : q === '공' ? '놀고 싶어!' : '주세요!'}</small></div>${HEAR}</div><div class="pick">${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
-  say(aloud(q) ? `${q}!` : '읽고 골라 줘!'); $('hear').onclick = () => say(q);
+  say(aloud(q) ? `${q}!` : '읽고 골라 줘!'); $('sheet').querySelector('.hear').onclick = () => say(q);
   $('sheet').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
     if (b.dataset.i !== q) { bad++; b.classList.add('bad'); beep([260, 200], 'square', .09, .05); say(`그건 ${b.dataset.i}! ${q}!`); $('sheet').querySelector(`[data-i="${q}"]`).classList.add('glow'); return; }
     shut(); a.want = ''; const was = stageOf(a.w), kind = IT.find(i => i[0] === q)[1]; F(a.w).c++; S.care++; if (!bad) S.cnt[q] = (S.cnt[q] || 0) + 1; if (kind === 'hat') F(a.w).hat = 1; if (kind === 'shoe') F(a.w).shoe = 1; save();
@@ -130,8 +130,8 @@ function egg() {
 function hatch(q) {
   const k = nF() ? Math.random() * EC.length | 0 : 1, need = [...q], paid = !free(); let i = 0, bad = 0;
   const extra = otherSyl(need[0], nF() < 2 ? 1 : 2, false).filter(s => !need.includes(s)), tl = shuf([...need, ...extra]);
-  open('egg', `<h2 id="msg">누구일까? 불러 줘!</h2><div class="ask"><div class="egg">${svg(eggArt(k))}</div>${paid ? `<div class="who">${art(q)}</div>` : ''}${HEAR}</div><div class="slots">${need.map(s => `<div class="slot">${S.read === 'off' ? '?' : s}</div>`).join('')}</div><div class="tiles">${tl.map(s => `<button data-s="${s}">${s}</button>`).join('')}</div>`);
-  say(`${q}!`); $('hear').onclick = () => say(q);
+  open('egg', `<h2 id="msg">누구일까? 불러 줘!</h2><div class="ask"><div class="egg">${svg(eggArt(k))}</div>${paid ? `<div class="who">${art(q)}</div>` : ''}${HEAR}</div><div class="slots${need.length > 4 ? ' five' : ''}">${need.map(s => `<div class="slot">${S.read === 'off' ? '?' : s}</div>`).join('')}</div><div class="tiles">${tl.map(s => `<button data-s="${s}">${s}</button>`).join('')}</div>`);
+  say(`${q}!`); $('sheet').querySelector('.hear').onclick = () => say(q);
   const eg = $('sheet').querySelector('.egg'), sl = $('sheet').querySelectorAll('.slot'), bt = [...$('sheet').querySelectorAll('[data-s]')];
   bt.forEach(b => b.onclick = () => {
     if (b.classList.contains('off') || i >= need.length) return;
@@ -173,8 +173,8 @@ function book() {
 }
 
 // ---------- 깜짝 놀이: 친구 찾기, 풍선 터뜨리기
-function board(html, q) { $('board').innerHTML = html + HEAR; $('board').hidden = !!G.sheet; $('hear').onclick = () => say(q); }
-function startFind() { const c = G.A.filter(a => S.unit ? true : 1); const lo = c.sort((a, b) => (S.cnt[a.w] || 0) - (S.cnt[b.w] || 0)).slice(0, 5), a = any(lo); G.find = { w: a.w, bad: 0 }; board(`<b>${a.w}</b><span>어디 있지?</span>`, a.w); beep([660, 784]); say(aloud(a.w) ? `${a.w}! 어디 있지?` : '읽고 찾아 줘!'); }
+function board(html, q) { $('board').innerHTML = html + HEAR; $('board').hidden = !!G.sheet; $('board').querySelector('.hear').onclick = () => say(q); }
+function startFind() { const c = G.A.filter(a => S.unit ? true : 1); const lo = c.sort((a, b) => (S.cnt[a.w] || 0) - (S.cnt[b.w] || 0)).slice(0, 5), a = any(lo); G.find = { w: a.w, bad: 0 }; board(`<b class="${a.w.length > 4 ? 'lw' : ''}">${a.w}</b><span>어디 있지?</span>`, a.w); beep([660, 784]); say(aloud(a.w) ? `${a.w}! 어디 있지?` : '읽고 찾아 줘!'); }
 function startBal() {
   const p = [...G.A.map(a => a.w), ...wishPool().map(i => i[0])].filter(q => q.length > 1), q = p.length ? any(p) : '오이', need = [...q], ex = otherSyl(need[0], 2, false).filter(s => !need.includes(s)).slice(0, need.length > 3 ? 1 : 2);
   G.bal = { w: q, i: 0, bad: 0, l: 60, b: shuf([...need, ...ex]).map((s, i, r) => ({ s, x: vw * (i + .5) / r.length, y: vh - 30 + (i % 2) * 110, c: EC.length && ['#e5432d', '#1577c9', '#8a4fc0', '#e08f16', '#2f9e6a', '#d9567c'][i % 6], p: rnd(0, 6) })) };

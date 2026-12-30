@@ -83,7 +83,8 @@ h1{font-size:20px;font-weight:400;margin:0 auto 0 0;background:var(--paper);padd
 .tile{width:76px;height:66px;border-radius:18px;background:var(--c);color:#fff;font-size:46px;line-height:1;padding:0;touch-action:none;box-shadow:0 6px 0 #a02a19}
 .pick svg,.given svg,#word>svg{filter:drop-shadow(0 0 1px #5d6f82)}
 .now .f{border:0;color:#8a4fc0}.now.fin{grid-template-rows:1.7fr 1fr}.top{display:grid;gap:4px}.side{grid-template-columns:1.2fr 1fr}.top.down{grid-template-rows:1.1fr 1fr}.now.fin span,.now.fin .top span{font-size:28px;border-width:2px;border-radius:9px}
-#word.long{gap:6px}#word.long svg{width:48px;height:48px}#word.long .syl{width:44px;height:44px;font-size:32px;border-radius:12px}
+#word.long{gap:6px}#word.long svg{width:48px;height:48px}#word.five{gap:5px}#word.five>svg{width:38px;height:38px}#word.five .now{width:108px}#word.five .now.full{font-size:84px}#word.long.five .syl{width:36px;height:40px;font-size:27px}
+#word.long .syl{width:44px;height:44px;font-size:32px;border-radius:12px}
 .three .tile{height:50px;font-size:36px}#tray.three{gap:9px}.tile.f{background:#8a4fc0;box-shadow:0 6px 0 #5e2f8c}
 .tile.v{background:var(--v);box-shadow:0 6px 0 #0c4d86}
 .tile.used{opacity:.25}.tile.glow{animation:glow .7s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 8px #ffd44a}}
@@ -182,7 +183,7 @@ function make(){
  const word=[...cur.w].map((s,i)=>i<cur.i?`<div class="syl ok">${s}</div>`:i>cur.i?`<div class="syl">${ghost?s:''}</div>`:
   full()?`<div class="now full">${mk(g.c,g.v,g.f)}</div>`:q.f?`<div class="now fin"><div class="top ${lay}">${top}</div>${slot('f')}</div>`:`<div class="now ${lay}">${top}</div>`).join('');
  const row=k=>`<div>${cur.t[k].map(j=>`<button class="tile ${k} ${j===g[k]?'used':help&&j===q[k]?'glow':''}" data-j="${j}" data-k="${k}" aria-label="${k==='v'?SOUND[j]:NAME[j]}${k==='f'?' 받침':''}">${j}</button>`).join('')}</div>`;
- $('bench').innerHTML=`<div id="word" class="${cur.w.length>3?'long':''}">${stage()?pic(cur.w):''}${word}</div><div id="tray" class="${q.f?'three':''}">${cur.need.map(row).join('')}</div><button class="hear" id="hear">다시 듣기</button>`;
+ $('bench').innerHTML=`<div id="word" class="${cur.w.length>3?cur.w.length>4?'long five':'long':''}">${stage()?pic(cur.w):''}${word}</div><div id="tray" class="${q.f?'three':''}">${cur.need.map(row).join('')}</div><button class="hear" id="hear">다시 듣기</button>`;
  $('hear').onclick=()=>say(cur.w);
  $('bench').querySelectorAll('.tile').forEach(b=>{let x,y,on=false;const go=()=>put(b.dataset.j,b.dataset.k);
   b.onpointerdown=e=>{on=true;x=e.clientX;y=e.clientY;b.setPointerCapture(e.pointerId);b.style.zIndex=9;b.style.position='relative'};
