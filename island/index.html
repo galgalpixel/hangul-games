@@ -59,6 +59,12 @@ dialog{border:0;border-radius:24px;background:var(--paper);color:var(--ink);widt
 dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;margin:0 0 10px}dialog p{margin:8px 0}
 dialog label{display:grid;gap:4px;margin:10px 0}select{font-family:inherit;font-size:16px;height:46px;border:2px solid #a9b6c4;border-radius:12px;background:#fff;color:var(--ink);padding:0 10px}
 #log{display:flex;flex-wrap:wrap;gap:6px}#log b{background:#e2ecf5;border-radius:9px;padding:3px 9px;font-weight:500}
+#famList{display:grid;gap:8px;margin-bottom:8px}#famList div{display:flex;align-items:center;gap:10px}#famList img{width:48px;height:48px;border-radius:50%;object-fit:cover}#famList b{flex:1;font:20px Jua,sans-serif}
+#famBox button,#famChips button{min-height:44px;border-radius:12px;padding:0 14px;background:#e2ecf5}#famAdd{background:var(--deep)!important;color:#fff}
+.file{position:relative;background:var(--deep);color:#fff;border-radius:12px;min-height:48px;place-items:center;align-content:center;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.file:focus-within{outline:4px solid var(--c);outline-offset:2px}
+#famCrop{display:grid;gap:8px;justify-items:center;text-align:center}#famCv{width:min(280px,100%);aspect-ratio:1;touch-action:none;border-radius:18px;cursor:grab}#famCrop label{width:100%;margin:0;text-align:left}input[type=range]{width:100%;height:36px;accent-color:#17497a}
+#famName{font:24px Jua,sans-serif;height:50px;border:2px solid #a9b6c4;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);width:100%;user-select:text;-webkit-user-select:text}
+#famChips,#famCol{display:flex;flex-wrap:wrap;gap:7px}#famCol{margin-top:6px}#famCol button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #a9b6c4}#famCol [aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}#famErr{color:#b3261e;min-height:22px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.row button{min-height:46px;border-radius:12px;padding:0 18px;background:#e2ecf5}.row .pri{background:var(--deep);color:#fff}
 @media(max-height:480px){#bar button{height:50px;display:flex;align-items:center;justify-content:center;gap:6px}#bar svg{width:26px;height:26px}#sheet{max-height:86%;gap:8px;padding-top:10px}.egg{width:84px;height:84px}.pick svg{width:64px}.ask>svg{width:58px;height:58px}#board{top:58px;padding:4px 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -72,8 +78,17 @@ dialog label{display:grid;gap:4px;margin:10px 0}select{font-family:inherit;font-
 <p>동물이 원하는 것을 <strong>글자로만</strong> 알려 줘요. 아이가 글자를 읽고 맞는 그림을 고르면 동물이 자라요. 다른 게임에서 만든 동물은 섬에 저절로 놀러 와요. 오래 쉬어도 동물이 아프거나 떠나지 않아요.</p>
 <label>낱말 단계<select id="unit"></select></label>
 <label>글자 읽어 주기<select id="read"><option value="auto">자동 (두 번 맞힌 낱말부터 안 읽어 줌)</option><option value="on">항상 읽어 주기</option><option value="off">스피커를 누를 때만</option></select></label>
+<div id="famBox"><p><strong>우리 가족</strong></p><div id="famList"></div><button type="button" id="famAdd">가족 추가</button></div>
 <p><strong id="sum"></strong></p><div id="log"></div>
 <div class="row"><button class="pri" id="close">닫기</button><button id="reset">처음부터 다시</button></div></dialog>
+<dialog id="fam"><h2>가족 추가</h2>
+<p>사진은 <strong>이 기기 안에만</strong> 저장되고 인터넷에 올라가지 않아요. 사진 속 가족에게 먼저 물어봐 주세요.</p>
+<label class="file" id="famPick"><span>사진 고르기</span><input type="file" id="famFile" accept="image/*"></label>
+<div id="famCrop" hidden><canvas id="famCv" width="560" height="560" aria-label="사진을 끌어서 얼굴을 동그라미에 맞춰요"></canvas><span>사진을 끌어서 얼굴을 동그라미에 맞춰 주세요.</span><label>크기<input type="range" id="famZoom" min="1" max="6" step="0.01" value="1"></label></div>
+<label>부르는 이름<input type="text" id="famName" maxlength="5" placeholder="예: 엄마" autocomplete="off"></label><div id="famChips"></div>
+<div class="lb">옷 색깔</div><div id="famCol" role="group" aria-label="옷 색깔"></div>
+<p id="famErr" role="alert"></p>
+<div class="row"><button class="pri" id="famSave">섬에 부르기</button><button id="famNo">그만두기</button></div></dialog>
 <script src="../voice.js"></script>
 <script src="../words.js"></script>
 <script src="island.js"></script>

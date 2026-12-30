@@ -13,9 +13,14 @@ const IT = [...W.filter(a => ['eat', 'wash', 'hat', 'shoe'].includes(a[1]) && a[
   ['공', 'play', 5, MORE.공]].sort((a, b) => a[2] - b[2]);
 // 섬에 사는 친구 110마리(쉬운 이름부터)
 const FR = W.filter(a => (a[1] === 'pal' && !['기차', '버스', '무지개'].includes(a[0])) || ['나비', '새우'].includes(a[0]));
-const art = w => svg((IT.find(a => a[0] === w) || [])[3] || ART[w]);
+const art = w => FAM[w] ? famArt(w) : svg((IT.find(a => a[0] === w) || [])[3] || ART[w]);
 const cry = w => FULL[w] && F(w) && stageOf(w) === 2 ? `나는 ${FULL[w]}!` : cry0(w);
-const cry0 = w => (W.find(a => a[0] === w) || [])[4] || (w === '나비' ? '팔랑팔랑!' : w === '새우' ? '톡톡!' : '');
+const cry0 = w => FAM[w] ? '사랑해!' : (W.find(a => a[0] === w) || [])[4] || (w === '나비' ? '팔랑팔랑!' : w === '새우' ? '톡톡!' : '');
+// ---------- 가족. 사진은 이 기기의 저장소(hangulfamily)에만 있고 어디로도 보내지 않는다
+const FAM = {};   // 이름 -> { img: 얼굴 사진(data URL), c: 옷 색 }
+try { for (const f of JSON.parse(localStorage.getItem('hangulfamily') || '[]')) if (/^[가-힣]{1,5}$/.test(f.w) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.img) && /^#[0-9a-f]{6}$/i.test(f.c)) FAM[f.w] = { img: f.img, c: f.c }; } catch (e) {}
+const saveFam = () => { try { localStorage.setItem('hangulfamily', JSON.stringify(Object.entries(FAM).map(([w, f]) => ({ w, ...f })))); return true; } catch (e) { return false; } };
+const famArt = w => svg(`<clipPath id="fc"><circle cx="50" cy="50" r="45"/></clipPath><circle cx="50" cy="50" r="48" fill="#fff"/><image href="${FAM[w].img}" x="5" y="5" width="90" height="90" clip-path="url(#fc)"/>`);
 // 얼굴만 그려진 동물은 몸을 붙인다
 const BODY = { 소: '#fff6e6', 사자: '#f7bd55', 하마: '#a99ac4', 너구리: '#a4a6b3', 여우: '#ee7a30', 쥐: '#a9b0c0', 토끼: '#ffffff', 돼지: '#ffb0c2', 코끼리: '#9db0cc', 두꺼비: '#9aa055', 곰: '#a86d45', 말: '#c47a48', 양: '#ffffff', 사슴: '#cf8f52', 기린: '#ffd36a', 강아지: '#f3d3a0', 고양이: '#f7b562', 호랑이: '#f79a36', 비버: '#9a6238', 치타: '#ffc95a', 라마: '#f7e6c8', 카피바라: '#b98a5c', 노루: '#c98350', 고라니: '#dba468', 오소리: '#6a6a78', 개구리: '#7ed957', 하이에나: '#c4a97f', 퓨마: '#d99a66', 재규어: '#f7a93a', 야크: '#5a3d2e', 원숭이: '#8a5a38', 판다: '#ffffff', 고릴라: '#45434f', 코알라: '#a9b5c7', 캥거루: '#d2925c', 다람쥐: '#cf8347', 염소: '#fbf8f2', 페커리: '#7a6d63', 바비루사: '#b09a8b', 쿼카: '#b98455', 알파카: '#dba06c', 나무늘보: '#9c8465' };
 // 다 자란 공룡은 진짜 이름을 알려 준다
@@ -39,6 +44,8 @@ const DECO = {
   풍차: [36, 220, pa('M38 40h24l8 56H30z', '#fff6e6') + pa('M54 40h8l8 56H56z', '#e3cfa6') + pa('M34 42Q50 20 66 42z', '#1577c9') + pa('M43 74h14v22H43z', '#8a5a3a')],
   로켓: [44, 170, pa('M30 60Q10 72 12 94l22-10zM70 60q20 12 18 34L66 84z', '#e5432d') + pa('M50 2q24 22 24 54 0 20-8 32H34q-8-12-8-32Q26 24 50 2z', '#fffdf4') + pa('M56 8q18 22 18 48 0 20-8 32H56q12-40 0-80z', '#c9d8e6') + pa('M50 2q14 12 20 28H30Q36 14 50 2z', '#e5432d') + el(50, 48, 12, 12, '#17497a') + el(50, 48, 8, 8, '#a9e2fb') + pa('M36 88h28l-4 8H40z', '#ffd44a')],
 };
+// 가족 얼굴을 동그랗게 오려 그림으로 쓴다
+function famLoad(w) { const c = document.createElement('canvas'), i = new Image(); c.width = c.height = 400; IM[w] = c; BODY[w] = FAM[w].c; SIZE[w] = 1.15; i.onload = () => { const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(200, 200, 194, 0, 7); g.fill(); g.beginPath(); g.arc(200, 200, 182, 0, 7); g.clip(); g.drawImage(i, 18, 18, 364, 364); }; i.src = FAM[w].img; }
 const IM = {}; for (const a of FR) IM[a[0]] = img(a[2]); for (const a of IT) IM[a[0]] = img(a[3]); for (const k in DECO) IM[k] = img(DECO[k][2]);
 const STAR = '<path d="M50 4l14 30 33 4-24 23 6 33-29-16-29 16 6-33L3 38l33-4z" fill="#ffc93a"/><path d="M50 4l14 30 33 4-24 23 6 33-29-16z" fill="#ffad1f"/>'; IM.star = img(STAR);
 IM.cloud = img('<path d="M6 66q2-18 20-16 8-22 30-14 8-6 18 0 6 5 5 13 16 0 17 17z" fill="#fff" opacity=".9"/>');
@@ -50,7 +57,7 @@ EC.forEach((_, i) => IM['egg' + i] = img(eggArt(i)));
 for (const k in IM) { const i = IM[k]; i.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = (SIZE[k] || 1) > 1.25 || DECO[k] ? 560 : 320; c.getContext('2d').drawImage(i, 0, 0, n, n); IM[k] = c; }; }
 
 // ---------- 저장
-const blank = () => ({ stars: 0, free: 1, fr: {}, deco: [], cnt: {}, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
+const blank = () => ({ stars: 0, free: 1, fr: {}, deco: [], cnt: {}, fam: {}, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
 let S = blank();
 try { S = { ...S, ...JSON.parse(localStorage.getItem('hangulisland') || '{}') }; } catch (e) {}
 const save = () => { S.at = Date.now(); try { localStorage.setItem('hangulisland', JSON.stringify(S)); } catch (e) {} };
@@ -77,7 +84,7 @@ function size() {
 const clampCam = () => { const m = 90; G.cam = vw > Ww + m * 2 ? (Ww - vw) / 2 : Math.max(-m, Math.min(Ww + m - vw, G.cam)); };
 addEventListener('resize', size);
 const area = q => SEA.includes(q) ? [gB + 100, gB + 135] : SHORE.includes(q) ? [gB - 10, gB + 30] : [gT + 70, gB - 15];
-const F = q => S.fr[q], stageOf = q => F(q).c < 3 ? 0 : F(q).c < 7 ? 1 : 2;
+const F = q => S.fr[q] || FAM[q] && (S.fam[q] = S.fam[q] || { c: 7 }), stageOf = q => F(q).c < 3 ? 0 : F(q).c < 7 ? 1 : 2;
 function put(q, X) { const b = area(q), a = { w: q, x: X ?? rnd(80, Ww - 80), y: rnd(b[0], b[1]), t: rnd(0, 3), f: 1, ph: rnd(0, 6), hop: 0, want: '' }; a.tx = a.x; a.ty = a.y; G.A.push(a); return a; }
 const scaleY = y => .82 + .3 * Math.max(0, Math.min(1, (y - gT) / Math.max(1, gB - gT)));
 const sizeOf = a => [82, 106, 130][stageOf(a.w)] * (SIZE[a.w] || 1) * scaleY(a.y);
@@ -166,7 +173,7 @@ function shop() {
 }
 // 도감
 function book() {
-  open('book', `<h2>친구 ${nF()}마리를 만났어!</h2><div class="book">${FR.map(a => F(a[0]) ? `<button data-w="${a[0]}">${svg(a[2])}${a[0]}</button>` : `<button class="q" data-q="1">${svg(a[2])}?</button>`).join('')}</div>`);
+  open('book', `<h2>친구 ${nF()}마리를 만났어!</h2><div class="book">${Object.keys(FAM).map(q => `<button data-w="${q}">${famArt(q)}${q}</button>`).join('')}${FR.map(a => F(a[0]) ? `<button data-w="${a[0]}">${svg(a[2])}${a[0]}</button>` : `<button class="q" data-q="1">${svg(a[2])}?</button>`).join('')}</div>`);
   $('sheet').style.maxHeight = '';
   $('sheet').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const q = b.dataset.w; shut(); const a = G.A.find(z => z.w === q); if (a) { focus(a); a.hop = 1; tag(q, a.x, a.y - sizeOf(a) - 20, 46, 3); } say(`${q}! ${cry(q)}`); });
   $('sheet').querySelectorAll('[data-q]').forEach(b => b.onclick = () => say('누구일까? 알을 깨워 봐!'));
@@ -234,7 +241,7 @@ function step(d) {
   if (!G.sheet) {
     G.wt -= d; const wn = G.A.filter(a => a.want); if (G.wt < 0) { G.wt = wn.length ? 7 : 2.500; if (wn.length < Math.min(3, G.A.length) && !G.bal) { const c = G.A.filter(a => !a.want && !a.zz && !a.on); if (c.length) { const near = c.filter(a => a.x > G.cam + 40 && a.x < G.cam + vw - 40), a = any(near.length ? near : c); wish(a); a.hop = .5; beep([880], 'sine', .05, .06); } } }
     if (G.boat.length && !G.bt && G.time > 2.500) { G.bt = { x: Ww + 260, w: G.boat.shift(), a: 0 }; }
-    if (nF() && !G.boat.length && !G.bt) { G.evt -= d; if (G.evt < 0 && !G.bal && !G.find) { G.evt = 38; G.evn++; if (G.evn % 2 || nF() < 3) startBal(); else startFind(); } }
+    if (nF() && !G.boat.length && !G.bt) { G.evt -= d; if (G.evt < 0 && !G.bal && !G.find) { G.evt = 38; G.evn++; if (G.evn % 2 || G.A.length < 3) startBal(); else startFind(); } }
     if (night > .9 && !G.shoot && Math.random() < d * .06) G.shoot = { x: vw * .1, y: vh * .1 };
   }
   if (G.gift && G.time > 1) { tag(`별 ${G.gift}개!`, G.cam + vw / 2, vh * .45, 52, 3); say(`다른 놀이에서 별을 ${G.gift}개 모아 왔어!`); G.gift = 0; hud(); }
@@ -260,7 +267,8 @@ function animal(a) {
   x.save(); x.translate(a.x, a.y - hop - al + (sea ? Math.sin(a.ph * .7) * 6 : 0)); const b = a.born ? 1 - a.born + Math.sin((1 - a.born) * 3.140) * .4 : 1; x.scale(b, b); if (rot) { x.translate(0, -s / 2); x.rotate(rot); x.translate(0, s / 2); } if (a.zz) x.rotate(.09);
   const fl = LEFT.includes(q) ? -a.f : RIGHT.includes(q) ? a.f : 1; let hy;
   if (BODY[q]) { const c = BODY[q], st = a.go ? Math.sin(a.ph * 2.600) * s * .06 : 0;
-    x.strokeStyle = c; x.lineCap = 'round'; x.lineWidth = s * .07; x.beginPath(); x.moveTo(-a.f * s * .18, -s * .2); x.quadraticCurveTo(-a.f * s * .38, -s * .16 + Math.sin(a.ph) * 3, -a.f * s * .36, -s * .32); x.stroke();
+    x.strokeStyle = c; x.lineCap = 'round'; x.lineWidth = s * .07; x.beginPath(); if (FAM[q]) { const v = Math.sin(a.ph * 1.500) * s * .04, up = a.hop ? s * .2 : 0; for (const k of [-1, 1]) { x.moveTo(k * s * .17, -s * .29); x.quadraticCurveTo(k * s * .28, -s * .26, k * s * .33, -s * .16 + v * k - up); } }   // 사람은 꼬리 대신 팔
+    else x.moveTo(-a.f * s * .18, -s * .2), x.quadraticCurveTo(-a.f * s * .38, -s * .16 + Math.sin(a.ph) * 3, -a.f * s * .36, -s * .32); x.stroke();
     for (const k of [-1, 1]) { x.fillStyle = c; x.beginPath(); x.ellipse(k * s * .13 + st * k * a.f, -s * .035 - Math.max(0, st * k) * .8, s * .1, s * .06, 0, 0, 7); x.fill(); x.fillStyle = f.shoe ? '#8f4a20' : '#00000022'; x.fill(); }
     x.fillStyle = c; x.beginPath(); x.ellipse(0, -s * .22, s * .23, s * .2, 0, 0, 7); x.fill(); x.fillStyle = '#ffffff66'; x.beginPath(); x.ellipse(0, -s * .19, s * .13, s * .13, 0, 0, 7); x.fill();
     x.strokeStyle = '#0000001c'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, -s * .22, s * .23, s * .2, 0, 0, 7); x.stroke();
@@ -317,13 +325,41 @@ function draw() {
 $('bEgg').onclick = egg; $('bShop').onclick = shop; $('bBook').onclick = book;
 $('mute').onclick = () => { S.mute = S.mute ? 0 : 1; try { speechSynthesis.cancel(); } catch (e) {} save(); hud(); };
 $('unit').innerHTML = UNITS; $('unit').onchange = e => { S.unit = +e.target.value; G.A.forEach(a => a.want = ''); save(); }; $('read').onchange = e => { S.read = e.target.value; save(); };
-$('adult').onclick = () => { $('unit').value = String(S.unit); $('read').value = S.read; $('reset').textContent = '처음부터 다시'; const k = Object.entries(S.cnt).sort((a, b) => b[1] - a[1]); $('sum').textContent = `스스로 읽은 낱말 ${k.length}개`; $('log').replaceChildren(...k.map(([s, n]) => { const b = document.createElement('b'); b.textContent = `${s} ${n}번`; return b; })); $('dlg').showModal(); };
+$('adult').onclick = () => { $('unit').value = String(S.unit); $('read').value = S.read; $('reset').textContent = '처음부터 다시'; const k = Object.entries(S.cnt).sort((a, b) => b[1] - a[1]); $('sum').textContent = `스스로 읽은 낱말 ${k.length}개`; $('log').replaceChildren(...k.map(([s, n]) => { const b = document.createElement('b'); b.textContent = `${s} ${n}번`; return b; })); famList(); $('dlg').showModal(); };
 $('close').onclick = () => $('dlg').close();
 $('reset').onclick = e => { if (e.target.textContent !== '정말 지울까요?') { e.target.textContent = '정말 지울까요?'; return; } const seen = S.seen; S = blank(); S.seen = seen; save(); location.reload(); };
+// ---------- 가족 추가 창
+const COLS = ['#ff9d7a', '#ffc93a', '#6fc27c', '#6fb4f2', '#c79bf0', '#f27a9b', '#4a5a78', '#ffffff'], N = 560;
+let pic = null, crop = { x: 0, y: 0, z: 1 }, col = COLS[0];
+const fcv = $('famCv'), fg = fcv.getContext('2d');
+const fit = () => { const b = N / Math.min(pic.width, pic.height), s = b * crop.z, W2 = pic.width * s, H2 = pic.height * s; crop.x = Math.min(0, Math.max(N - W2, crop.x)); crop.y = Math.min(0, Math.max(N - H2, crop.y)); return [crop.x, crop.y, W2, H2]; };
+const showCrop = () => { if (!pic) return; const r = fit(); fg.fillStyle = '#fff'; fg.fillRect(0, 0, N, N); fg.drawImage(pic, ...r); fg.fillStyle = '#0e3358b0'; fg.beginPath(); fg.rect(0, 0, N, N); fg.arc(N / 2, N / 2, N / 2 - 14, 0, 6.284, true); fg.fill(); fg.strokeStyle = '#ffd44a'; fg.lineWidth = 8; fg.beginPath(); fg.arc(N / 2, N / 2, N / 2 - 14, 0, 6.284); fg.stroke(); };
+const zoomTo = z => { const o = crop.z; crop.z = Math.max(1, Math.min(6, z)); const k = crop.z / o; crop.x = N / 2 - (N / 2 - crop.x) * k; crop.y = N / 2 - (N / 2 - crop.y) * k; $('famZoom').value = crop.z; showCrop(); };
+const pts = new Map();
+fcv.onpointerdown = e => { try { fcv.setPointerCapture(e.pointerId); } catch (q) {} pts.set(e.pointerId, [e.clientX, e.clientY]); };
+fcv.onpointermove = e => { const p = pts.get(e.pointerId); if (!p) return; const k = N / fcv.clientWidth, gap = () => { const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, d0 = pts.size > 1 ? gap() : 0; crop.x += (e.clientX - p[0]) * k / pts.size; crop.y += (e.clientY - p[1]) * k / pts.size; pts.set(e.pointerId, [e.clientX, e.clientY]); if (d0 > 5) zoomTo(crop.z * gap() / d0); else showCrop(); };
+fcv.onpointerup = fcv.onpointercancel = e => pts.delete(e.pointerId);
+$('famZoom').oninput = e => zoomTo(+e.target.value);
+$('famFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('famErr').textContent = ''; const u = URL.createObjectURL(f), i = new Image();
+  i.onload = () => { const k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); pic = c; crop = { x: 0, y: 0, z: 1 }; const b = N / Math.min(c.width, c.height); crop.x = (N - c.width * b) / 2; crop.y = (N - c.height * b) / 3; $('famZoom').value = 1; $('famCrop').hidden = false; $('famPick').firstChild.textContent = '다른 사진 고르기'; showCrop(); };
+  i.onerror = () => { URL.revokeObjectURL(u); $('famErr').textContent = '이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'; }; i.src = u; };
+$('famChips').innerHTML = ['엄마', '아빠', '할머니', '할아버지', '이모', '삼촌', '고모', '누나', '형', '언니', '오빠', '동생'].map(q => `<button type="button">${q}</button>`).join('');
+$('famChips').onclick = e => { if (e.target.tagName === 'BUTTON') $('famName').value = e.target.textContent; };
+const cols = () => $('famCol').innerHTML = COLS.map((c, i) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="${i + 1}번 색" aria-pressed="${c === col}"></button>`).join('');
+$('famCol').onclick = e => { if (e.target.dataset.c) { col = e.target.dataset.c; cols(); } };
+const famList = () => { $('famList').replaceChildren(...Object.keys(FAM).map(q => { const d = document.createElement('div'), i = document.createElement('img'), b = document.createElement('b'), x2 = document.createElement('button'); i.src = FAM[q].img; i.alt = ''; b.textContent = q; x2.textContent = '빼기'; x2.setAttribute('aria-label', `${q} 빼기`); x2.onclick = () => { if (x2.textContent === '빼기') { x2.textContent = '정말 뺄까요?'; return; } delete FAM[q]; saveFam(); delete S.fam[q]; delete S.cnt[q]; G.A = G.A.filter(a => a.w !== q); if (G.find && G.find.w === q) G.find = null; if (G.bal && G.bal.w === q) G.bal = null; if (!G.find && !G.bal) $('board').hidden = true; delete IM[q]; delete BODY[q]; delete SIZE[q]; save(); famList(); }; d.append(i, b, x2); return d; })); $('famAdd').hidden = Object.keys(FAM).length >= 12; };
+$('famAdd').onclick = () => { pic = null; col = COLS[Object.keys(FAM).length % 7]; cols(); $('famCrop').hidden = true; $('famPick').firstChild.textContent = '사진 고르기'; $('famName').value = ''; $('famErr').textContent = ''; $('dlg').close(); $('fam').showModal(); };
+$('famNo').onclick = () => $('fam').close();
+$('fam').onclose = () => { pic = null; fg.clearRect(0, 0, N, N); };
+$('famSave').onclick = () => { const q = $('famName').value.trim().normalize('NFC'), err = t => $('famErr').textContent = t;
+  if (!pic) return err('먼저 사진을 골라 주세요.'); if (!/^[가-힣]{1,5}$/.test(q)) return err('이름은 한글 다섯 글자까지 쓸 수 있어요.'); if (FAM[q]) return err(`‘${q}’는 이미 섬에 있어요.`); if (IM[q] || W.some(a => a[0] === q)) return err(`‘${q}’는 게임에 이미 있는 낱말이라 쓸 수 없어요.`);
+  const c = document.createElement('canvas'); c.width = c.height = 360; const g = c.getContext('2d'), k = 360 / (N - 28), r = fit(); g.fillStyle = '#fff'; g.fillRect(0, 0, 360, 360); g.drawImage(pic, (r[0] - 14) * k, (r[1] - 14) * k, r[2] * k, r[3] * k);
+  FAM[q] = { img: c.toDataURL('image/jpeg', .85), c: col }; if (!saveFam()) { delete FAM[q]; return err('저장할 자리가 모자라요. 다른 가족을 빼고 다시 해 주세요.'); }
+  $('fam').close(); if (G.sheet) shut(); famLoad(q); F(q); save(); const a = put(q, Math.max(80, Math.min(Ww - 80, G.cam + vw / 2))); a.y = a.ty = (area(q)[0] + area(q)[1]) / 2; a.born = 1; a.t = 4; focus(a); burst(a.x, a.y - 60, PARTY, 40, 340); heart(a.x, a.y - 130, 8); beep([523, 659, 784, 1046, 1318]); tag(q, a.x, a.y - 170, 58, 3.500); say(`${q}! 사랑해!`); };
 document.fonts?.load('40px Jua', '가나').catch(() => {});
-visitors(); size(); { const all = shuf(Object.keys(S.fr).filter(q => IM[q])); all.forEach((q, i) => put(q, 80 + (Ww - 160) * (i + Math.random()) / all.length)); }   // 한곳에 몰리지 않게 고루 흩어 놓는다
+visitors(); size(); { for (const q in FAM) famLoad(q); const all = shuf([...Object.keys(S.fr).filter(q => IM[q]), ...Object.keys(FAM)]); all.forEach((q, i) => put(q, 80 + (Ww - 160) * (i + Math.random()) / all.length)); }   // 한곳에 몰리지 않게 고루 흩어 놓는다
  G.cam = (Ww - vw) / 2; clampCam(); hud();
-let lt = 0; const loop = t => { const d = Math.min(.05, (t - lt) / 1000 || 0); lt = t; if (!document.hidden && !$('dlg').open) step(d); draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+let lt = 0; const loop = t => { const d = Math.min(.05, (t - lt) / 1000 || 0); lt = t; if (!document.hidden && !$('dlg').open && !$('fam').open) step(d); draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
 Object.assign(G, { startBal, startFind, hitAni, step });

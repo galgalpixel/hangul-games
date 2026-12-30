@@ -1,5 +1,5 @@
 // 한 번 열어 두면 인터넷 없이도 열린다. 저장본을 먼저 보여 주고, 뒤에서 새 버전을 받아 다음에 열 때 쓴다.
-const NAME = 'hangul-games-v12';
+const NAME = 'hangul-games-v13';
 const FONT = 'https://fonts.googleapis.com/css2?family=Jua&display=swap';
 const FILES = ['./', 'egg/', 'rocket/', 'dino/', 'island/', 'island/island.js', 'words.js', 'voice.js', 'manifest.webmanifest', 'art/egg.svg', 'art/momo.svg', 'art/rocket.svg', 'art/dino.svg', 'art/island.svg', 'art/icon-192.png', 'art/icon-512.png'];
 

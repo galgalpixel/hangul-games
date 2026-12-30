@@ -40,7 +40,7 @@ dialog::backdrop{background:#0e3358cc}dialog h2{font:26px/1.1 Jua,sans-serif;mar
 <a class="dn" href="dino/"><svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ff9e5a" d="M0 0h400v400H0z"/><path d="M0 316q90-60 200-20t200-10v114H0z" fill="#f2bf72"/><path d="M0 372h400v28H0z" fill="#c9803f"/><path d="M0 360h400v16H0z" fill="#ffe09a"/></svg><img src="art/dino.svg" alt=""><b>박치기<br>공룡<small>읽고 들이받기</small></b></a>
 </main>
 <dialog id="dlg"><h2>소리 확인</h2><p id="msg"></p><label id="vbox" hidden>목소리 고르기<select id="vsel"></select></label><label>읽는 빠르기<select id="rsel"><option value="0.75">천천히</option><option value="0.9">보통</option><option value="1.05">조금 빠르게</option></select></label><details><summary>기계음처럼 들리나요?</summary><p>이 소리는 기기에 들어 있는 음성이에요. 기기 설정에서 ‘글자 읽어주기’나 ‘TTS’를 검색해 음성 엔진을 바꾸거나 고품질 한국어 음성을 받으면 더 자연스러워져요. 바꾼 뒤에는 브라우저를 완전히 닫았다가 다시 열어 주세요.</p></details><div id="fix" hidden><p><strong>한국어 음성 켜기 (안드로이드)</strong></p><ol><li>기기 설정에서 ‘글자 읽어주기’나 ‘TTS’를 검색해 열어요.</li><li>기본 엔진을 ‘Google 음성 인식 및 합성’으로 골라요. 없으면 Play 스토어에서 설치하거나 업데이트해요.</li><li>엔진 옆 설정에서 한국어 음성 데이터를 받아요.</li><li>이 게임을 크롬에서 완전히 닫았다가 다시 열어요.</li></ol></div><p id="diag"></p><button class="pri" id="again">다시 듣기</button> <button id="close">닫기</button></dialog>
-<dialog id="adl"><h2>모두 처음부터 다시</h2><p>네 게임의 기록을 이 기기에서 모두 지워요. 동물 섬의 친구와 꾸민 물건, 별, 키우던 친구, 만든 낱말, ‘어른’ 메뉴 설정까지 처음 상태로 돌아가요. 지운 기록은 되살릴 수 없어요.</p><p>한 게임만 지우려면 그 게임 안의 ‘어른’ 버튼에서 할 수 있어요.</p><p id="done" role="status" hidden>모두 지웠어요. 이제 처음부터 시작해요.</p><button id="wipe" class="red">모두 지우기</button> <button id="adc">닫기</button></dialog>
+<dialog id="adl"><h2>모두 처음부터 다시</h2><p>네 게임의 기록을 이 기기에서 모두 지워요. 동물 섬의 친구와 꾸민 물건, 별, 가족 사진, 키우던 친구, 만든 낱말, ‘어른’ 메뉴 설정까지 처음 상태로 돌아가요. 지운 기록은 되살릴 수 없어요.</p><p>한 게임만 지우려면 그 게임 안의 ‘어른’ 버튼에서 할 수 있어요.</p><p id="done" role="status" hidden>모두 지웠어요. 이제 처음부터 시작해요.</p><button id="wipe" class="red">모두 지우기</button> <button id="adc">닫기</button></dialog>
 <script src="voice.js"></script>
 <script>
 {
@@ -57,7 +57,7 @@ $('chk').onclick=()=>{$('dlg').showModal();test()};$('again').onclick=test;$('cl
 // 네 게임의 저장 기록을 한꺼번에 지운다. 두 번 눌러야 지워진다
 const ask=b=>{$('wipe').textContent=b?'정말 모두 지울까요?':'모두 지우기'};let sure=false;
 $('adult').onclick=()=>{sure=false;ask(0);$('wipe').hidden=false;$('done').hidden=true;$('adl').showModal()};$('adc').onclick=()=>$('adl').close();
-$('wipe').onclick=()=>{if(!sure){sure=true;ask(1);return}try{for(const k of['hangulisland','hangulpet','hangulrocket','hanguldino'])localStorage.removeItem(k)}catch(e){}$('wipe').hidden=true;$('done').hidden=false};
+$('wipe').onclick=()=>{if(!sure){sure=true;ask(1);return}try{for(const k of['hangulisland','hangulpet','hangulrocket','hanguldino','hangulfamily'])localStorage.removeItem(k)}catch(e){}$('wipe').hidden=true;$('done').hidden=false};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
