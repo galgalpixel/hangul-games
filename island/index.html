@@ -40,6 +40,8 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--c);outline-offset:2
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:460px}
 .pick button{background:var(--paper);color:var(--ink);border-radius:22px;padding:10px 4px;box-shadow:0 6px 0 #b9c6d2;font-size:22px;line-height:1.1}
 .pick svg{width:min(92px,88%);height:auto;aspect-ratio:1;display:block;margin:auto}
+.pick.lock button{background:#2d6ba3;box-shadow:0 6px 0 #0e3358;position:relative;animation:fl .3s}.pick.lock svg{visibility:hidden}.pick.lock button::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:54px;color:#ffffff80}@keyframes fl{from{transform:scaleX(0)}}
+.run{display:flex;align-items:center;gap:4px;font-size:16px;color:#ffffffc0}.run svg{width:24px;height:24px;filter:grayscale(1) brightness(.75) opacity(.5)}.run svg.on{filter:none}
 .pick .glow,.tiles .glow{animation:gl .6s infinite alternate}@keyframes gl{to{box-shadow:0 0 0 9px var(--sun)}}
 .pick .bad{opacity:.35}
 svg{filter:drop-shadow(0 0 1px #5d6f82)}#top svg,#bar svg,.hear svg{filter:none}
@@ -75,8 +77,9 @@ dialog label{display:grid;gap:4px;margin:10px 0}select{font-family:inherit;font-
 <div id="bar"><button id="bEgg"></button><button id="bShop"><svg viewBox="0 0 24 24"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="#e5432d"/><path d="M12 3l9 8v10h-6v-6h-3z" fill="#b93020"/></svg>꾸미기</button><button id="bBook"><svg viewBox="0 0 24 24"><path d="M12 5Q7 2 1 4v16q6-2 11 1 5-3 11-1V4q-6-2-11 1z" fill="#1577c9"/><path d="M12 5q5-3 11-1v16q-6-2-11 1z" fill="#0f5c9e"/></svg><span id="cntF"></span></button></div>
 <section id="sheet" hidden></section>
 <dialog id="dlg"><h2>어른을 위한 안내</h2>
-<p>동물이 원하는 것을 <strong>글자로만</strong> 알려 줘요. 아이가 글자를 읽고 맞는 그림을 고르면 동물이 자라요. 다른 게임에서 만든 동물은 섬에 저절로 놀러 와요. 오래 쉬어도 동물이 아프거나 떠나지 않아요.</p>
+<p>동물이 원하는 것을 <strong>글자로만</strong> 알려 줘요. 아이가 글자를 읽고 맞는 그림을 고르면 동물이 자라요. 다른 게임에서 만든 동물은 섬에 저절로 놀러 와요. 한 번에 맞혀야 별을 받아요. 숨은 동물은 이름을 읽으면 바로 돌아오고, 오래 쉬어도 아프거나 떠나지 않아요.</p>
 <label>낱말 단계<select id="unit"></select></label>
+<label>세 문제를 내리 틀리면<select id="hide"><option value="1">동물 하나가 수풀에 숨기 (이름을 읽으면 돌아와요)</option><option value="0">숨지 않기</option></select></label>
 <label>글자 읽어 주기<select id="read"><option value="auto">자동 (두 번 맞힌 낱말부터 안 읽어 줌)</option><option value="on">항상 읽어 주기</option><option value="off">스피커를 누를 때만</option></select></label>
 <div id="famBox"><p><strong>우리 가족</strong></p><div id="famList"></div><button type="button" id="famAdd">가족 추가</button></div>
 <p><strong id="sum"></strong></p><div id="log"></div>

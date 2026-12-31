@@ -57,7 +57,7 @@ EC.forEach((_, i) => IM['egg' + i] = img(eggArt(i)));
 for (const k in IM) { const i = IM[k]; i.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = (SIZE[k] || 1) > 1.25 || DECO[k] ? 560 : 320; c.getContext('2d').drawImage(i, 0, 0, n, n); IM[k] = c; }; }
 
 // ---------- 저장
-const blank = () => ({ stars: 0, free: 1, fr: {}, deco: [], cnt: {}, fam: {}, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
+const blank = () => ({ stars: 0, free: 1, fr: {}, deco: [], cnt: {}, fam: {}, run: 0, miss: 0, hid: '', hide: 1, care: 0, seen: {}, unit: 0, read: 'auto', mute: 0, at: 0 });
 let S = blank();
 try { S = { ...S, ...JSON.parse(localStorage.getItem('hangulisland') || '{}') }; } catch (e) {}
 const save = () => { S.at = Date.now(); try { localStorage.setItem('hangulisland', JSON.stringify(S)); } catch (e) {} };
@@ -106,18 +106,64 @@ const LOOK = [['사과', '토마토', '자두', '감', '귤', '복숭아', '유�
 const alike = (a, b) => LOOK.some(g => g.includes(a) && g.includes(b));
 function wish(a) { const p = wishPool().map(i => i[0]).filter(i => i !== G.lastW && !(i === '모자' && F(a.w).hat) && !(i === '구두' && F(a.w).shoe)); const lo = p.sort((i, j) => (S.cnt[i] || 0) - (S.cnt[j] || 0)).slice(0, 5); a.want = G.lastW = any(lo); }
 
+// ---------- 고르기 규칙: 읽어야 이득이고, 막 찍으면 얻는 게 없다
+// 한 번 틀리면 그림이 뒤집혔다가 자리를 바꿔 다시 나온다. 두 번 틀리면 읽어 주고 정답을 알려 준다
+function quiz(q, bad, onBad, done) {
+  const box = $('sheet').querySelector('.pick'); let lock = false, t0 = performance.now();
+  const find = i => box.querySelector(`[data-i="${i}"]`), reveal = () => { for (const b of box.children) b.classList.toggle('bad', b.dataset.i !== q); find(q).classList.add('glow'); };
+  const flip = (ms, then) => { lock = true; box.classList.add('lock'); setTimeout(() => { if (!box.isConnected) return; box.append(...shuf([...box.children])); box.classList.remove('lock'); lock = false; t0 = performance.now(); then(); }, ms); };
+  if (bad > 1) reveal();
+  box.onclick = e => {
+    const b = e.target.closest('[data-i]'); if (!b || lock) return; const i = b.dataset.i;
+    if (i === q) { done(bad); return; }
+    if (bad > 1) { say(`${q}!`); return; }
+    const fast = performance.now() - t0 < 1200; bad++; onBad(bad); beep([260, 200], 'square', .09, .05); const d = $('sheet').querySelector('.run'); if (d) d.outerHTML = runDots();
+    if (bad < 2) { say(`그건 ${i}! 글자를 다시 읽어 봐!`); flip(fast ? 3600 : 2200, () => {}); }
+    else { say(`그건 ${i}!`); flip(1300, () => { reveal(); say(`${q}! 이게 ${q}!`); }); }
+  };
+}
+const runDots = () => `<div class="run" role="img" aria-label="연속으로 맞힌 수 ${S.run % 3}"><span>연속</span>${[0, 1, 2].map(i => `<svg viewBox="0 0 100 100" class="${i < S.run % 3 ? 'on' : ''}">${STAR}</svg>`).join('')}</div>`;
+G.missed = n => { S.run = 0; save(); };
+// 문제 하나가 끝날 때: 연속 정답과 연속 실수를 센다. 세 문제를 내리 틀리면 동물 하나가 수풀에 숨는다
+function result(bad, a) {
+  if (!bad) { S.run++; S.miss = 0; save(); return; }
+  S.run = 0; S.miss++; if (S.miss >= 3 && S.hide && !S.hid) { setTimeout(() => hideOne(a), 2600); } save();
+}
+function party() {   // 세 번 연속 정답: 보너스 별과 다 같이 춤
+  star(3, G.cam + vw / 2, vh * .45); burst(G.cam + vw / 2, vh * .4, PARTY, 60, 420); beep([523, 659, 784, 1046, 1318, 1568]); tag('세 번 연속!', G.cam + vw / 2, vh * .36, 54, 2.600);
+  for (let i = 0; i < 4; i++) setTimeout(() => G.A.forEach(z => { if (!z.zz) z.hop = 1; }), i * 800); setTimeout(() => say('세 번 연속! 정말 잘 읽는다!'), 500);
+}
+function bush(w) { G.bush = { w, x: rnd(140, Ww - 140), y: rnd(gT + 90, gB - 30), j: 1 }; }
+function hideOne(a) {
+  const c = G.A.filter(z => S.fr[z.w] && z !== a && !SEA.includes(z.w) && !FLY.includes(z.w) && !(G.find && G.find.w === z.w) && !(G.bal && G.bal.w === z.w)); if (c.length < 2 || G.sheet || S.hid) return;
+  const near = c.filter(z => z.x > G.cam + 60 && z.x < G.cam + vw - 60), z = any(near.length ? near : c);
+  S.hid = z.w; S.miss = 0; save(); G.A = G.A.filter(q => q !== z); G.bush = { w: z.w, x: Math.max(120, Math.min(Ww - 120, z.x)), y: Math.max(gT + 90, Math.min(gB - 20, z.y)), j: 1 }; focus(G.bush);
+  burst(G.bush.x, G.bush.y - 50, ['#4fae58', '#8fce7a', '#358a45'], 24); beep([500, 420, 340], 'triangle', .12); say('앗! 친구 하나가 수풀에 숨었어! 이름을 읽고 찾아 줘!');
+}
+// 숨은 친구 찾기: 이름을 읽고 그림을 고르면 바로 돌아온다
+function seek() {
+  const q = G.bush.w, near = shuf(G.A.map(z => z.w).filter(z => !FAM[z])), rest = shuf(FR.map(f => f[0])), two = [...new Set([...near, ...rest])].filter(z => z !== q).slice(0, 2);
+  open('seek', `<h2>누가 숨었지?</h2><div class="ask care${q.length > 2 ? ' lg' : ''}${q.length > 3 ? ' xl' : ''}"><div class="bub">${q}</div>${HEAR}</div><div class="pick">${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
+  $('sheet').style.maxHeight = ''; say('이름을 읽고 골라 줘!'); $('sheet').querySelector('.hear').onclick = () => say(q);
+  quiz(q, G.bush.bad || 0, n => { G.bush.bad = n; }, () => {
+    shut(); const b = G.bush; G.bush = null; S.hid = ''; save(); const a = put(q, b.x); a.y = a.ty = b.y; a.born = 1; a.t = 4; focus(a); burst(a.x, a.y - 50, ['#4fae58', '#8fce7a', '#ffd44a', '#fff'], 36, 320); heart(a.x, a.y - 100, 7); beep(GOOD); tag(q, a.x, a.y - sizeOf(a) - 30, 52, 3); say(`찾았다! ${q}! ${cry(q)}`);
+  });
+}
+IM.bush = img(el(50, 90, 46, 8, '#0000001f') + `<g fill="#3c9a55">${[[18, 72, 17], [34, 56, 20], [54, 48, 22], [72, 58, 19], [84, 74, 15], [50, 74, 26]].map(a => `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`).join('')}</g><g fill="#57b85f">${[[26, 66, 12], [44, 52, 14], [62, 62, 13], [40, 78, 12]].map(a => `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`).join('')}</g>` + el(43, 64, 9, 10, '#1f4d2c') + el(61, 64, 9, 10, '#1f4d2c') + el(44, 64, 5.500, 6.500, '#fff') + el(60, 64, 5.500, 6.500, '#fff') + el(45, 65, 3, 4, '#2b2133') + el(59, 65, 3, 4, '#2b2133'));
+
 // 돌보기: 글자를 읽고 그림을 고른다
 function care(a) {
-  const q = a.want, two = []; for (const i of shuf(IT.slice(0, Math.max(10, wishPool().length)).map(i => i[0]))) if (two.length < 2 && i !== q && ![q, ...two].some(z => alike(z, i))) two.push(i); let bad = 0;
-  open('care', `<div class="ask care${q.length > 2 ? ' lg' : ''}${q.length > 3 ? ' xl' : ''}">${art(a.w)}<div class="bub">${q}<small>${q === '비누' ? '씻고 싶어!' : q === '공' ? '놀고 싶어!' : '주세요!'}</small></div>${HEAR}</div><div class="pick">${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
+  const q = a.want, two = []; for (const i of shuf(IT.slice(0, Math.max(10, wishPool().length)).map(i => i[0]))) if (two.length < 2 && i !== q && ![q, ...two].some(z => alike(z, i))) two.push(i);
+  open('care', `<div class="ask care${q.length > 2 ? ' lg' : ''}${q.length > 3 ? ' xl' : ''}">${art(a.w)}<div class="bub">${q}<small>${q === '비누' ? '씻고 싶어!' : q === '공' ? '놀고 싶어!' : '주세요!'}</small></div>${HEAR}</div>${runDots()}<div class="pick">${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
   say(aloud(q) ? `${q}!` : '읽고 골라 줘!'); $('sheet').querySelector('.hear').onclick = () => say(q);
-  $('sheet').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
-    if (b.dataset.i !== q) { bad++; b.classList.add('bad'); beep([260, 200], 'square', .09, .05); say(`그건 ${b.dataset.i}! ${q}!`); $('sheet').querySelector(`[data-i="${q}"]`).classList.add('glow'); return; }
-    shut(); a.want = ''; const was = stageOf(a.w), kind = IT.find(i => i[0] === q)[1]; F(a.w).c++; S.care++; if (!bad) S.cnt[q] = (S.cnt[q] || 0) + 1; if (kind === 'hat') F(a.w).hat = 1; if (kind === 'shoe') F(a.w).shoe = 1; save();
+  quiz(q, a.qb || 0, n => { a.qb = n; G.missed(n); }, bad => {
+    a.qb = 0; result(bad, a);
+    shut(); a.want = ''; const was = stageOf(a.w), kind = IT.find(i => i[0] === q)[1]; if (!bad) { F(a.w).c++; S.care++; S.cnt[q] = (S.cnt[q] || 0) + 1; } if (kind === 'hat') F(a.w).hat = 1; if (kind === 'shoe') F(a.w).shoe = 1; save();
     focus(a); say(q + '!'); beep([660, 880]); G.fly.push({ k: q, x: G.cam + vw / 2, y: vh, to: a, a: 0, done: () => {
-      a.hop = 1; const s = sizeOf(a); heart(a.x, a.y - s); star(bad ? 2 : 3, a.x, a.y - s);
+      a.hop = 1; const s = sizeOf(a); heart(a.x, a.y - s, bad ? 1 : 5); if (!bad) star(3, a.x, a.y - s);
       if (kind === 'wash') { a.wash = 3; burst(a.x, a.y - s / 2, ['#dff5ff', '#fff', '#a9def5'], 22); } if (kind === 'play') { a.ball = 6; }
-      if (stageOf(a.w) > was) { beep([523, 659, 784, 1046, 1318]); burst(a.x, a.y - s / 2, PARTY, 34, 320); tag('쑥!', a.x, a.y - s - 30, 60); if (stageOf(a.w) === 2 && FULL[a.w]) setTimeout(() => tag(FULL[a.w], a.x, a.y - s - 30, 40, 4), 1300); setTimeout(() => say(stageOf(a.w) === 2 ? `${iga(a.w)} 다 컸다!${FULL[a.w] ? ` 내 진짜 이름은 ${FULL[a.w]}!` : ''}` : `${iga(a.w)} 쑥 자랐어!`), 700); } else { beep(GOOD); setTimeout(() => say(kind === 'eat' ? LOOK[1].includes(q) ? '꿀꺽꿀꺽! 고마워!' : '냠냠! 고마워!' : kind === 'wash' ? '뽀글뽀글!' : '고마워!'), 600); }
+      if (stageOf(a.w) > was && !bad && S.run % 3 === 0) setTimeout(party, 2600);
+      if (stageOf(a.w) > was) { beep([523, 659, 784, 1046, 1318]); burst(a.x, a.y - s / 2, PARTY, 34, 320); tag('쑥!', a.x, a.y - s - 30, 60); if (stageOf(a.w) === 2 && FULL[a.w]) setTimeout(() => tag(FULL[a.w], a.x, a.y - s - 30, 40, 4), 1300); setTimeout(() => say(stageOf(a.w) === 2 ? `${iga(a.w)} 다 컸다!${FULL[a.w] ? ` 내 진짜 이름은 ${FULL[a.w]}!` : ''}` : `${iga(a.w)} 쑥 자랐어!`), 700); } else if (!bad && S.run % 3 === 0) party(); else if (bad) { beep([523, 587]); setTimeout(() => say('고마워! 다음엔 한 번에 맞혀 줘!'), 600); } else { beep(GOOD); setTimeout(() => say(kind === 'eat' ? LOOK[1].includes(q) ? '꿀꺽꿀꺽! 고마워!' : '냠냠! 고마워!' : kind === 'wash' ? '뽀글뽀글!' : '고마워!'), 600); }
     } });
   });
 }
@@ -191,7 +237,7 @@ const slots = () => { const b = G.bal; board(art(b.w) + [...b.w].map((s, i) => `
 function popBal(o) {
   const b = G.bal; if (o.s !== b.w[b.i]) { b.bad++; o.sh = .5; beep([260, 200], 'square', .09, .05); say(`${o.s}? ${b.w[b.i]}!`); return; }
   b.b = b.b.filter(z => z !== o); b.i++; burst(G.cam + o.x, o.y, [o.c, '#fff', '#ffd44a'], 20, 320); beep([700 + b.i * 120, 1000 + b.i * 120]); say(o.s); slots();
-  if (b.i >= b.w.length) { const q = b.w; S.cnt[q] = (S.cnt[q] || 0) + 1; setTimeout(() => { say(`${q}! 참 잘했어!`); beep([523, 659, 784, 1046, 1318]); }, 500); burst(G.cam + vw / 2, vh * .4, PARTY, 50, 420); star(6, G.cam + vw / 2, vh * .4); G.A.forEach(a => a.hop = 1); G.bal = null; $('board').hidden = true; save(); }
+  if (b.i >= b.w.length) { const q = b.w; if (!b.bad) S.cnt[q] = (S.cnt[q] || 0) + 1; setTimeout(() => { say(`${q}! 참 잘했어!`); beep([523, 659, 784, 1046, 1318]); }, 500); burst(G.cam + vw / 2, vh * .4, PARTY, 50, 420); star(Math.max(0, 6 - b.bad * 2), G.cam + vw / 2, vh * .4); G.A.forEach(a => a.hop = 1); G.bal = null; $('board').hidden = true; save(); }
 }
 
 // ---------- 누르기와 끌기
@@ -212,9 +258,10 @@ function tap(X, Y) {
   if (G.bal) { const o = G.bal.b.find(z => Math.hypot(z.x - X, z.y - Y) < 58); if (o) { popBal(o); return; } }
   if (G.shoot && Math.hypot(G.shoot.x - X, G.shoot.y - Y) < 90) { burst(X + G.cam, Y, PARTY, 30); star(5, X + G.cam, Y); beep(GOOD); say('별똥별을 잡았다!'); G.shoot = null; save(); return; }
   const wx = X + G.cam; if (!nF() && Math.hypot(wx - Ww / 2, Y - (gT + gB) / 2) < 110) { egg(); return; }
+  if (G.bush && Math.abs(G.bush.x - wx) < 70 && Y < G.bush.y + 16 && Y > G.bush.y - 130) { seek(); return; }
   const c = hitAni(wx, Y);
   if (c.length) {
-    if (G.find) { const f = c.find(a => a.w === G.find.w); if (f) { const q = f.w; S.cnt[q] = (S.cnt[q] || 0) + 1; G.find = null; $('board').hidden = true; f.hop = 1; heart(f.x, f.y - sizeOf(f), 8); burst(f.x, f.y - 50, PARTY, 28); star(5, f.x, f.y - 60); tag(q, f.x, f.y - sizeOf(f) - 30, 50); beep(GOOD); say(`찾았다! ${q}! ${cry(q)}`); save(); return; }
+    if (G.find) { const f = c.find(a => a.w === G.find.w); if (f) { const q = f.w, miss = G.find.bad; if (!miss) S.cnt[q] = (S.cnt[q] || 0) + 1; G.find = null; $('board').hidden = true; f.hop = 1; heart(f.x, f.y - sizeOf(f), 8); burst(f.x, f.y - 50, PARTY, 28); star([5, 2][miss] || 0, f.x, f.y - 60); tag(q, f.x, f.y - sizeOf(f) - 30, 50); beep(GOOD); say(`찾았다! ${q}! ${cry(q)}`); save(); return; }
       const a = c[0]; G.find.bad++; a.hop = .6; tag(a.w, a.x, a.y - sizeOf(a) - 20, 40); say(`나는 ${a.w}! ${cry(a.w)}`); return; }
     const a = c[0]; if (a.want) { care(a); $('sheet').style.maxHeight = ''; focus(a); return; }
     a.hop = 1; a.t = 1.500; heart(a.x, a.y - sizeOf(a), 2); tag(a.w, a.x, a.y - altOf(a) - sizeOf(a) - 24, 40); beep([600, 800]); say(`${a.w}! ${cry(a.w)}`); return;
@@ -307,8 +354,10 @@ function draw() {
   x.fillStyle = lerp('#79c067', '#40607f', n); for (let i = 0; i < Ww / 60; i++) { const a = 60 + (i * 97) % (Ww - 120), y = gT + 60 + (i * 71) % Math.max(20, gB - gT - 60); x.beginPath(); x.ellipse(a, y, 34, 9, 0, 0, 7); x.fill(); }
   x.drawImage(IM.palm, 4, gT - 96, 150, 150); x.drawImage(IM.palm, Ww - 160, gT - 84, 140, 140);
   if (!nF()) { const s = 130, b = Math.sin(T * 6) * .06; x.fillStyle = '#0002'; x.beginPath(); x.ellipse(Ww / 2, (gT + gB) / 2 + 60, 50, 12, 0, 0, 7); x.fill(); x.save(); x.translate(Ww / 2, (gT + gB) / 2 + 60); x.rotate(b); x.drawImage(IM.egg1, -s / 2, -s, s, s); x.restore(); txt('톡!', Ww / 2, (gT + gB) / 2 - 100 + Math.sin(T * 5) * 7, 46, '#fff', '#17335c'); }
+  const hideout = b => { const s = 130, j = Math.sin(T * 9) * (Math.sin(T * 1.300) > .3 ? .05 : .01); x.save(); x.translate(b.x, b.y); x.rotate(j); x.drawImage(IM.bush, -s / 2, -s * .93, s, s); x.restore(); txt('?', b.x, b.y - 142 + Math.sin(T * 4) * 5, 44, '#ffe25a', '#17335c'); };
   const seen = a => a.x > G.cam - 170 && a.x < G.cam + vw + 170;
   const L = [...S.deco.map(o => [o.k === '연못' ? o.y * vh - 60 : o.y * vh, () => deco(o)]), ...G.A.filter(seen).map(a => [a.y + (a.on ? 4 : 0), () => animal(a)])].sort((a, b) => a[0] - b[0]);
+  if (G.bush) { L.push([G.bush.y, () => hideout(G.bush)]); L.sort((a, b) => a[0] - b[0]); }
   if (G.bt) L.push([0, () => { const b = G.bt, y = gB + 118 + Math.sin(T * 3) * 4; x.fillStyle = '#b9793f'; x.beginPath(); x.moveTo(b.x - 84, y - 24); x.lineTo(b.x + 84, y - 24); x.lineTo(b.x + 58, y + 14); x.lineTo(b.x - 58, y + 14); x.fill(); x.fillStyle = '#fffdf4'; x.beginPath(); x.moveTo(b.x + 30, y - 30); x.lineTo(b.x + 30, y - 150); x.lineTo(b.x + 92, y - 44); x.fill(); x.fillStyle = '#7a4b2a'; x.fillRect(b.x + 24, y - 152, 6, 130); if (!b.off) x.drawImage(IM[b.w], b.x - 66, y - 96, 78, 78); }]);
   ASK = []; for (const [, f] of L) f();
   if (n > .02) { x.fillStyle = `rgba(20,24,80,${n * .3})`; x.fillRect(G.cam, gT - 100, vw, vh); for (const o of S.deco) if (o.k === '모닥불' || o.k === '집' || o.k === '텐트') { const y = o.y * vh - 40, r = x.createRadialGradient(o.x, y, 4, o.x, y, 170); r.addColorStop(0, `rgba(255,190,80,${n * .55})`); r.addColorStop(1, 'rgba(255,190,80,0)'); x.fillStyle = r; x.fillRect(o.x - 170, y - 170, 340, 340); } }
@@ -324,8 +373,8 @@ function draw() {
 // ---------- 시작
 $('bEgg').onclick = egg; $('bShop').onclick = shop; $('bBook').onclick = book;
 $('mute').onclick = () => { S.mute = S.mute ? 0 : 1; try { speechSynthesis.cancel(); } catch (e) {} save(); hud(); };
-$('unit').innerHTML = UNITS; $('unit').onchange = e => { S.unit = +e.target.value; G.A.forEach(a => a.want = ''); save(); }; $('read').onchange = e => { S.read = e.target.value; save(); };
-$('adult').onclick = () => { $('unit').value = String(S.unit); $('read').value = S.read; $('reset').textContent = '처음부터 다시'; const k = Object.entries(S.cnt).sort((a, b) => b[1] - a[1]); $('sum').textContent = `스스로 읽은 낱말 ${k.length}개`; $('log').replaceChildren(...k.map(([s, n]) => { const b = document.createElement('b'); b.textContent = `${s} ${n}번`; return b; })); famList(); $('dlg').showModal(); };
+$('unit').innerHTML = UNITS; $('unit').onchange = e => { S.unit = +e.target.value; G.A.forEach(a => a.want = ''); save(); }; $('hide').onchange = e => { S.hide = +e.target.value; save(); }; $('read').onchange = e => { S.read = e.target.value; save(); };
+$('adult').onclick = () => { $('unit').value = String(S.unit); $('read').value = S.read; $('hide').value = String(S.hide); $('reset').textContent = '처음부터 다시'; const k = Object.entries(S.cnt).sort((a, b) => b[1] - a[1]); $('sum').textContent = `스스로 읽은 낱말 ${k.length}개`; $('log').replaceChildren(...k.map(([s, n]) => { const b = document.createElement('b'); b.textContent = `${s} ${n}번`; return b; })); famList(); $('dlg').showModal(); };
 $('close').onclick = () => $('dlg').close();
 $('reset').onclick = e => { if (e.target.textContent !== '정말 지울까요?') { e.target.textContent = '정말 지울까요?'; return; } const seen = S.seen; S = blank(); S.seen = seen; save(); location.reload(); };
 // ---------- 가족 추가 창
@@ -357,7 +406,7 @@ $('famSave').onclick = () => { const q = $('famName').value.trim().normalize('NF
   FAM[q] = { img: c.toDataURL('image/jpeg', .85), c: col }; if (!saveFam()) { delete FAM[q]; return err('저장할 자리가 모자라요. 다른 가족을 빼고 다시 해 주세요.'); }
   $('fam').close(); if (G.sheet) shut(); famLoad(q); F(q); save(); const a = put(q, Math.max(80, Math.min(Ww - 80, G.cam + vw / 2))); a.y = a.ty = (area(q)[0] + area(q)[1]) / 2; a.born = 1; a.t = 4; focus(a); burst(a.x, a.y - 60, PARTY, 40, 340); heart(a.x, a.y - 130, 8); beep([523, 659, 784, 1046, 1318]); tag(q, a.x, a.y - 170, 58, 3.500); say(`${q}! 사랑해!`); };
 document.fonts?.load('40px Jua', '가나').catch(() => {});
-visitors(); size(); { for (const q in FAM) famLoad(q); const all = shuf([...Object.keys(S.fr).filter(q => IM[q]), ...Object.keys(FAM)]); all.forEach((q, i) => put(q, 80 + (Ww - 160) * (i + Math.random()) / all.length)); }   // 한곳에 몰리지 않게 고루 흩어 놓는다
+visitors(); size(); { for (const q in FAM) famLoad(q); const all = shuf([...Object.keys(S.fr).filter(q => IM[q]), ...Object.keys(FAM)]); if (S.hid && S.fr[S.hid]) bush(S.hid); else S.hid = ''; all.filter(q => q !== S.hid).forEach((q, i) => put(q, 80 + (Ww - 160) * (i + Math.random()) / all.length)); }   // 한곳에 몰리지 않게 고루 흩어 놓는다
  G.cam = (Ww - vw) / 2; clampCam(); hud();
 let lt = 0; const loop = t => { const d = Math.min(.05, (t - lt) / 1000 || 0); lt = t; if (!document.hidden && !$('dlg').open && !$('fam').open) step(d); draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
