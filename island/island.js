@@ -155,7 +155,8 @@ IM.bush = img(el(50, 90, 46, 8, '#0000001f') + `<g fill="#3c9a55">${[[18, 72, 17
 function care(a) {
   const q = a.want, two = []; for (const i of shuf(IT.slice(0, Math.max(10, wishPool().length)).map(i => i[0]))) if (two.length < 2 && i !== q && ![q, ...two].some(z => alike(z, i))) two.push(i);
   open('care', `<div class="ask care${q.length > 2 ? ' lg' : ''}${q.length > 3 ? ' xl' : ''}">${art(a.w)}<div class="bub">${q}<small>${q === '비누' ? '씻고 싶어!' : q === '공' ? '놀고 싶어!' : '주세요!'}</small></div>${HEAR}</div>${runDots()}<div class="pick">${shuf([q, ...two]).map(i => `<button data-i="${i}" aria-label="그림">${art(i)}</button>`).join('')}</div>`);
-  say(aloud(q) ? `${q}!` : '읽고 골라 줘!'); $('sheet').querySelector('.hear').onclick = () => say(q);
+  say('읽고 골라 줘!');   // 듣고 맞히지 않도록 먹이 이름은 먼저 읽지 않는다. 스피커를 누르거나 두 번 틀리면 읽어 준다
+  $('sheet').querySelector('.hear').onclick = () => say(q);
   quiz(q, a.qb || 0, n => { a.qb = n; G.missed(n); }, bad => {
     a.qb = 0; result(bad, a);
     shut(); a.want = ''; const was = stageOf(a.w), kind = IT.find(i => i[0] === q)[1]; if (!bad) { F(a.w).c++; S.care++; S.cnt[q] = (S.cnt[q] || 0) + 1; } if (kind === 'hat') F(a.w).hat = 1; if (kind === 'shoe') F(a.w).shoe = 1; save();
