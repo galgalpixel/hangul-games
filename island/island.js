@@ -112,13 +112,15 @@ function quiz(q, bad, onBad, done) {
   const box = $('sheet').querySelector('.pick'); let lock = false, t0 = performance.now();
   const find = i => box.querySelector(`[data-i="${i}"]`), reveal = () => { for (const b of box.children) b.classList.toggle('bad', b.dataset.i !== q); find(q).classList.add('glow'); };
   const flip = (ms, then) => { lock = true; box.classList.add('lock'); setTimeout(() => { if (!box.isConnected) return; box.append(...shuf([...box.children])); box.classList.remove('lock'); lock = false; t0 = performance.now(); then(); }, ms); };
+  // 스피커는 한 번 틀린 뒤에만 나온다. 듣고 맞히면 별이 없다
+  const ear = $('sheet').querySelector('.hear'); ear.hidden = !bad;
   if (bad > 1) reveal();
   box.onclick = e => {
     const b = e.target.closest('[data-i]'); if (!b || lock) return; const i = b.dataset.i;
     if (i === q) { done(bad); return; }
     if (bad > 1) { say(`${q}!`); return; }
     const fast = performance.now() - t0 < 1200; bad++; onBad(bad); beep([260, 200], 'square', .09, .05); const d = $('sheet').querySelector('.run'); if (d) d.outerHTML = runDots();
-    if (bad < 2) { say(`그건 ${i}! 글자를 다시 읽어 봐!`); flip(fast ? 3600 : 2200, () => {}); }
+    if (bad < 2) { ear.hidden = false; say(`그건 ${i}! 잘 들어 봐! ${q}!`); flip(fast ? 3600 : 2200, () => {}); }
     else { say(`그건 ${i}!`); flip(1300, () => { reveal(); say(`${q}! 이게 ${q}!`); }); }
   };
 }
